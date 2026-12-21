@@ -144,8 +144,8 @@ def phonetic(word: str) -> str:
     for pattern, replacement in _PHONETIC_RULES:
         text = pattern.sub(replacement, text)
     text = text.replace("ui", "i") if text.startswith("lu") else text
-    if len(text) == 1:
-        return text
+    if len(text) <= 1:
+        return text or "h"  # a lone silent h ("Maria H") has no other sound to keep
     final_vowel = text[-1] if text[-1] in "aeiou" else ""
     return text[0] + re.sub(r"[aeiou]", "", text[1:-1]) + (final_vowel or text[-1])
 
