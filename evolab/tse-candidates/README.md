@@ -35,14 +35,15 @@ both get the same label. The feedback breaks errors down by state and by kind
 
 ## Splits
 
-- **dev** (scored here): 50 instances, about 795,000 records. Municipal elections: SE, AL and PB
+- **dev** (scored here): 77 instances. Municipal elections: SE, AL and PB
   with 2020 and 2024; ES, SC, PI, RN and MS with 2016 and 2020; BA, CE, GO, MT and TO with 2012
   and 2016; PE, PA, MA, PR and RS with 2008 and 2012; MG, RJ, AM, RO and AC with 2004 and 2008.
-  General elections: all 27 units with 2018 and 2022. The last five groups were the holdouts of
-  rounds 1 to 5: once a holdout is used for a decision, it becomes development data.
-- **holdout** (hidden; a human runs `evolab validate`): the **general elections of 2010 and
-  2014**, all 27 units. It was used once, in round 6; the next round needs a new one (for
-  example the general elections of 2006 and 2010).
+  General elections: all 27 units with 2018 and 2022, and with 2010 and 2014. The last six groups
+  were the holdouts of rounds 1 to 6: once a holdout is used for a decision, it becomes development
+  data.
+- **holdout** (hidden; a human runs `evolab validate`): **municipal elections of 2000 and 2004** in
+  SP, AP and RR, and **general elections of 2002 and 2006** in all 27 units: election pairs never
+  used before. It was used once, for the brmatch 0.4 decision; the next round needs a new one.
 
 `evolab evolve` shows the agent `matching.py` and `text.py` (declared as `context` in
 `problem.toml`), so it can build on brmatch's internals.
@@ -59,7 +60,7 @@ EVOLAB_PROBLEMS=path/to/brmatch/evolab evolab submit tse-candidates my_resolver.
 
 ## Results so far
 
-Six rounds, each with its own holdout. A holdout used for a decision becomes dev data.
+Seven rounds, each with its own holdout. A holdout used for a decision becomes dev data.
 
 **Round 1** (dev: SE, AL, PB 2020×2024; holdout: ES, SC, PI, RN, MS 2016×2020)
 
@@ -214,6 +215,38 @@ of each run, next to brmatch 0.3; a candidate is accepted if it beats 0.3 on the
 - *Harness bug found in this round*: a note containing "→" crashed the Sonnet run after 41
   generations on a Windows console. Fixed in evolab 0.3.1; the run resumed from its archive with
   the remaining 19 generations and 55 minutes.
+
+**Round 7: the date-slip rules enter the library** (dev: the 50 instances above plus the 27 of
+2010×2014, 77 in all; holdout: municipal 2000×2004 in SP, AP and RR, general 2002×2006 in all 27
+units, election pairs never used before)
+
+The round 6 winners were read, and their shared idea was rewritten by hand in `brmatch.batch`:
+two people (clusters, not records) whose birth dates differ by one typing slip (one digit, two
+neighbouring digits swapped, or day and month swapped) and whose names are close, grouped by the
+same first and last name, by how those names sound, by first-name sound and birth year, or by a
+rare name part and part of the birth date, with the expected chance coincidences of the candidates
+(`date_slip`). A second rule links close names with the same last name and birth date
+(`same_last_name_and_birth`). Each link says which group it came from and why. The thresholds are
+the evolved ones; nothing was tuned after the first dev run. Decision rule, written before the
+holdout run: validate once brmatch 0.4, brmatch 0.3.0 (from PyPI, in its own environment) and the
+two round 6 candidates; adopt 0.4 if it beats 0.3.
+
+| | dev F1 | holdout F1 | holdout precision / recall |
+|---|---|---|---|
+| brmatch 0.3 | 0.99200 | 0.98266 | 0.98295 / 0.98238 |
+| **brmatch 0.4** | **0.99239** | **0.98300** | 0.98262 / 0.98338 |
+| round 6 Opus #55 | | invalid | over the 120 s limit on SP 2000×2004 (139 s) |
+| round 6 Sonnet #44 | | invalid | over the 120 s limit on SP 2000×2004 (125 s) |
+
+- **Verdict: brmatch 0.4 accepted.** On the holdout it recovers 31 more pairs (most of them "name
+  differs, birth differs") for 11 more wrong links. A small gain, but on election pairs no rule had
+  ever seen.
+- The two evolved originals did not finish SP 2000×2004 (141,000 records) within the time limit,
+  while the rewrite did. The machine was also running another evolab loop at the time, so their
+  timings are an upper bound; they were not re-run, so as not to use the holdout twice.
+- *Published benchmark* (2020×2024, 23 states, not used for the decision): F1 0.9752 (7,999 missed
+  / 759 wrong) against 0.9751 (8,045 / 728) for 0.3. Synthetic benchmark: F1 unchanged (0.997 /
+  0.979).
 
 ## Ideas
 

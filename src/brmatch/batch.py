@@ -11,7 +11,7 @@ after pairwise clustering, and link two *people found so far* (clusters) when
   (or, for the strictest rule, at most four), counted as clusters, not records, so a
   person who appears ten times still counts once.
 
-The rules were found by ``evolab evolve`` on TSE candidate data (rounds 3 and 4, see
+The rules were found by ``evolab evolve`` on TSE candidate data (rounds 3, 4 and 6, see
 ``evolab/tse-candidates/README.md``) and rewritten here so that they count people
 instead of records; the original candidates assumed each person appears at most twice.
 Each link carries a readable reason.
@@ -20,11 +20,11 @@ Each link carries a readable reason.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from itertools import combinations
 
-from brmatch.text import jaro_winkler
+from brmatch.text import jaro_winkler, name_similarity, phonetic
 
 Find = Callable[[int], int]
 Union = Callable[[int, int], None]
@@ -41,6 +41,16 @@ SIMILAR = 0.92  # Jaro-Winkler for "one typo apart"
 SIMILAR_FIRST = 0.9
 MAX_PEOPLE_PER_BIRTH_DATE = 40
 MIN_TYPO_LENGTH = 4
+# Birth dates one typing slip apart (round 6): group -> (expected coincidences, name similarity)
+DATE_SLIP = {
+    "same first and last name": (0.05, 0.85),
+    "first and last name sound alike": (0.5, 0.88),
+    "same first name sound and birth year": (0.2, 0.9),
+    "rare name part and birth year": (0.02, 0.88),
+    "rare name part and birth day and month": (0.02, 0.88),
+}
+SAME_LAST_NAME_AND_BIRTH = (0.05, 0.9)  # exact birth date: (expected, name similarity)
+RARE_PARTS = 2  # the rarest words of a name that open a group
 
 
 @dataclass(frozen=True)
@@ -64,6 +74,20 @@ def date_agreement(a: tuple[str, str, str], b: tuple[str, str, str]) -> int:
     return agree
 
 
+def date_slip(a: str, b: str) -> bool:
+    """True if two ISO dates differ by one typing slip: one digit, two neighbouring digits
+    swapped, or day and month swapped."""
+    if not a or not b or a == b or len(a) != len(b):
+        return False
+    diff = [k for k, (x, y) in enumerate(zip(a, b, strict=True)) if x != y]
+    if len(diff) == 1:
+        return True
+    if len(diff) == 2 and diff[1] == diff[0] + 1 and a[diff[0]] == b[diff[1]] and a[diff[1]] == b[diff[0]]:
+        return True
+    pa, pb = _date_parts(a), _date_parts(b)
+    return bool(pa and pb and pa[2] == pb[2] and pa[0] == pb[1] and pa[1] == pb[0])
+
+
 def _year_gap(a: tuple[str, str, str], b: tuple[str, str, str]) -> int:
     try:
         return abs(int(a[2]) - int(b[2]))
@@ -81,6 +105,8 @@ class BatchRules:
         self.size = max(len(tokens), 1)
         self.token_counts: Counter[str] = Counter(t for name in tokens for t in set(name))
         self.birth_counts: Counter[str] = Counter(b for b in births if b)
+        self.year_counts: Counter[str] = Counter(b[:4] for b in births if b)
+        self.day_month_counts: Counter[str] = Counter(b[5:] for b in births if b)
 
     def share(self, token: str) -> float:
         return self.token_counts[token] / self.size
@@ -94,7 +120,15 @@ class BatchRules:
 
     def run(self, find: Find, union: Union) -> list[BatchLink]:
         links: list[BatchLink] = []
-        for rule in (self._same_name, self._shared_name_part, self._first_name_typo, self._best_partner):
+        rules = (
+            self._same_name,
+            self._shared_name_part,
+            self._first_name_typo,
+            self._best_partner,
+            self._date_slip,
+            self._same_last_name_and_birth,
+        )
+        for rule in rules:
             for link in rule(find):
                 if find(link.left) != find(link.right):
                     union(link.left, link.right)
@@ -269,4 +303,86 @@ class BatchRules:
                     f"{expected:.4f} expected by chance)"
                 )
                 links.append(BatchLink(i, j, "best_partner", outcome))
+        return links
+
+    def _first_last_expectation(self, i: int, j: int) -> float:
+        """Expected records sharing the more common first name and the more common last name."""
+        a, b = self.tokens[i], self.tokens[j]
+        first = max(self.token_counts[a[0]], self.token_counts[b[0]])
+        last = max(self.token_counts[a[-1]], self.token_counts[b[-1]])
+        return first * last / self.size
+
+    def _two_people_groups(
+        self, keys: Callable[[int], list[tuple[object, ...]]], find: Find
+    ) -> Iterator[tuple[tuple[object, ...], list[int], list[int]]]:
+        groups: dict[tuple[object, ...], list[int]] = defaultdict(list)
+        for i, name in enumerate(self.tokens):
+            if len(name) >= 2 and self.births[i]:
+                for key in keys(i):
+                    groups[key].append(i)
+        for key, members in groups.items():
+            people = self._people(members, find)
+            if len(people) == 2:
+                left, right = people.values()
+                yield key, left, right
+
+    def _date_slip_keys(self, i: int) -> list[tuple[object, ...]]:
+        name, birth = self.tokens[i], self.births[i]
+        keys: list[tuple[object, ...]] = [
+            ("same first and last name", name[0], name[-1]),
+            ("first and last name sound alike", phonetic(name[0]), phonetic(name[-1])),
+            ("same first name sound and birth year", phonetic(name[0]), birth[:4]),
+        ]
+        for rare in sorted(set(name), key=lambda t: (self.token_counts[t], t))[:RARE_PARTS]:
+            keys.append(("rare name part and birth year", rare, birth[:4]))
+            keys.append(("rare name part and birth day and month", rare, birth[5:]))
+        return keys
+
+    def _date_slip(self, find: Find) -> list[BatchLink]:
+        """Close names whose birth dates differ by one typing slip, with no one else in the group."""
+        links = []
+        for key, left, right in self._two_people_groups(self._date_slip_keys, find):
+            group = str(key[0])
+            limit, floor = DATE_SLIP[group]
+            pairs = [(i, j) for i in left for j in right if date_slip(self.births[i], self.births[j])]
+            if not pairs:
+                continue
+            similarity, i, j = max((name_similarity(self.tokens[i], self.tokens[j]), i, j) for i, j in pairs)
+            if similarity < floor:
+                continue
+            if group.startswith("rare"):
+                counts = self.year_counts if group.endswith("year") else self.day_month_counts
+                date_key = self.births[i][:4] if group.endswith("year") else self.births[i][5:]
+                expected = self.token_counts[str(key[1])] * counts[date_key] / self.size
+            else:
+                expected = self._first_last_expectation(i, j)
+            if expected < limit:
+                outcome = (
+                    f"birth dates one typing slip apart, names close ({similarity:.2f}); two people "
+                    f"with the {group} in the batch ({expected:.4f} expected by chance)"
+                )
+                links.append(BatchLink(i, j, "date_slip", outcome))
+        return links
+
+    def _same_last_name_and_birth(self, find: Find) -> list[BatchLink]:
+        """Same last name and birth date, close names, and no one else with both."""
+        limit, floor = SAME_LAST_NAME_AND_BIRTH
+        links = []
+
+        def keys(i: int) -> list[tuple[object, ...]]:
+            return [(self.tokens[i][-1], self.births[i])]
+
+        for _, left, right in self._two_people_groups(keys, find):
+            similarity, i, j = max(
+                (name_similarity(self.tokens[i], self.tokens[j]), i, j) for i in left for j in right
+            )
+            if similarity < floor:
+                continue
+            expected = self._first_last_expectation(i, j)
+            if expected < limit:
+                outcome = (
+                    f"same last name and birth date, names close ({similarity:.2f}), no one else "
+                    f"with both ({expected:.4f} expected by chance)"
+                )
+                links.append(BatchLink(i, j, "same_last_name_and_birth", outcome))
         return links

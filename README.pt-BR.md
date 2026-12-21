@@ -43,7 +43,8 @@ estados** foram rodados **uma única vez**, no fim, como teste:
 | nome + data exatos | 1,000 | 0,916 | 0,956 |
 | brmatch 0.1 | 0,998 | 0,950 | 0,973 |
 | brmatch 0.2 | 0,998 | 0,951 | 0,974 |
-| **brmatch 0.3** | 0,996 | 0,955 | **0,975** |
+| brmatch 0.3 | 0,996 | 0,955 | 0,975 |
+| **brmatch 0.4** | 0,996 | 0,956 | **0,975** |
 
 São 973 mil candidaturas e 180 mil pares verdadeiros. O brmatch recupera 42%
 dos pares que a comparação exata perde, com quase a mesma precisão. A versão
@@ -56,7 +57,11 @@ em precisão, venceu de novo num teste separado novo (2004 e 2008). Na versão 0
 foram reescritas para contar pessoas em vez de registros, para valer também num cadastro em que
 alguém aparece várias vezes. Elas foram aprovadas num teste separado inédito, as eleições gerais
 de 2018 e 2022, e cada ligação agora diz qual regra a fez e por quê. Na tabela de 2020 × 2024 o
-F1 vai de 0,9739 para 0,9751.
+F1 vai de 0,9739 para 0,9751. A versão 0.4 traz as regras da sexta rodada para datas com um erro
+de digitação e nomes próximos, reescritas da mesma forma e aprovadas em pares de eleições nunca
+usados antes (municipais de 2000 e 2004 em SP, AP e RR, gerais de 2002 e 2006): o F1 do teste
+separado foi de 0,98266 para 0,98300. Na tabela de 2020 × 2024 o ganho é quase nulo (46 pares a
+mais, 31 ligações erradas a mais).
 Reproduza com `python benchmarks/tse.py --download`. Os dados são públicos,
 mas pessoais, por isso ficam só na sua máquina.
 
