@@ -70,7 +70,7 @@ Reproduza com `python benchmarks/tse.py --download`. Os dados são públicos,
 mas pessoais, por isso ficam só na sua máquina.
 
 Nos dados sintéticos (com CPF, telefone e endereço), o F1 é de 0,997 no perfil
-padrão e 0,979 no deslocado. Como o gerador e o deduplicador foram escritos
+padrão e 0,981 no deslocado. Como o gerador e o deduplicador foram escritos
 juntos, a tabela acima, com dados reais, é a que vale.
 
 ## Instalação e uso

@@ -85,10 +85,10 @@ CPFs, phones, e-mails and addresses, which the TSE data does not have.
 |---|---|---|---|---|
 | exact name | standard | 0.621 | 0.606 | 0.612 |
 | exact CPF | standard | 1.000 | 0.636 | 0.778 |
-| **brmatch** | standard | 1.000 | 0.993 | **0.997** |
+| **brmatch** | standard | 0.999 | 0.995 | **0.997** |
 | exact name | shifted | 0.548 | 0.393 | 0.457 |
 | exact CPF | shifted | 1.000 | 0.383 | 0.553 |
-| **brmatch** | shifted | 0.999 | 0.959 | **0.979** |
+| **brmatch** | shifted | 0.997 | 0.965 | **0.981** |
 
 **Read these with care.** The generator and the matcher were written by the
 same people, so near-perfect scores here mostly show that brmatch handles the
