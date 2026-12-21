@@ -30,10 +30,41 @@ brmatch does, with no dependencies:
 
 It ships as a library, a CLI and an MCP server for AI agents.
 
-## Results
+## Results on real data: TSE candidates
+
+The real test. Candidates of the 2020 and 2024 municipal elections, from the
+TSE open data portal. The same person often runs in both, and the job is to link
+them using **only the full name and the birth date**: the 2024 files no
+longer publish the CPF, and e-mails are withheld. The voter registration number
+(título eleitoral) is the ground truth and is never shown to the matcher.
+
+Protocol: rules were developed on 3 states (SE, AL, PB). The remaining
+**23 states** were run **once**, at the end, as the test set. Reproduce with
+`python benchmarks/tse.py --download` (downloads about 165 MB; the data is
+public but personal, so it stays on your machine).
+
+**Test set: 23 states, 973,416 candidacies, 801,653 people, 180,044 true pairs**
+
+| method | precision | recall | F1 | missed pairs | wrong pairs |
+|---|---|---|---|---|---|
+| exact name | 0.671 | 0.928 | 0.779 | 12,933 | 81,981 |
+| exact name + birth date | 1.000 | 0.916 | 0.956 | 15,189 | 58 |
+| **brmatch** | 0.998 | 0.950 | **0.973** | 9,075 | 311 |
+
+On the development states brmatch reached F1 0.9945 (vs 0.977 for exact name +
+birth date). The drop to 0.973 on the test states is the honest generalization
+gap, and the reason for keeping a held-out set. Two rules came from the
+development data. First, birth dates that differ in one digit are usually typos
+when the names are identical: 119 of 124 such pairs were the same person, while
+fully different dates were the same person only 17 times in 2,651. Second,
+precise blocking keys (full name + birth date) are needed because coarse keys
+overflow in large states.
+
+## Results on synthetic data
 
 Pairwise precision, recall and F1, mean over 3 seeds of 3,000 people (~4,800
-records each). Reproduce with `brmatch benchmark`.
+records each). Reproduce with `brmatch benchmark`. These records come with
+CPFs, phones, e-mails and addresses, which the TSE data does not have.
 
 | method | profile | precision | recall | F1 |
 |---|---|---|---|---|
@@ -42,18 +73,14 @@ records each). Reproduce with `brmatch benchmark`.
 | **brmatch** | standard | 1.000 | 0.993 | **0.997** |
 | exact name | shifted | 0.548 | 0.393 | 0.457 |
 | exact CPF | shifted | 1.000 | 0.383 | 0.553 |
-| **brmatch** | shifted | 1.000 | 0.959 | **0.979** |
+| **brmatch** | shifted | 0.999 | 0.959 | **0.979** |
 
-**Read these numbers with care.** The data is synthetic, and the generator
-and the matcher were written by the same people. The benchmark shows that
-brmatch handles the corruption types it models, and how much better it does
-than the usual "match on CPF" approach. It is not a measurement on real
-customer data. The `shifted` profile has more errors, plus nicknames ("Zé")
-and married-name changes that brmatch does not model yet. That is where the
-remaining recall goes. Contributions of real-world error patterns are very
-welcome.
+**Read these with care.** The generator and the matcher were written by the
+same people, so near-perfect scores here mostly show that brmatch handles the
+corruptions it models. The real-data table above is the one to trust.
 
-Speed: about 1 s for 5,000 records and 25 s for 48,000 records on a laptop (pure Python).
+Speed: about 1 s for 5,000 records and 5 minutes for the 973,000 TSE records
+on a laptop (pure Python).
 
 ## Install
 
@@ -120,7 +147,8 @@ claude mcp add brmatch -- brmatch mcp
 ## Limitations
 
 - People records only (no companies yet), Portuguese names, Brazilian formats.
-- No nickname dictionary or married-name modelling yet (see results).
+- No nickname dictionary or married-name modelling yet. On TSE data, a changed surname with no
+  other field to confirm it is left unlinked on purpose: precision first.
 - Linking is transitive. A wrong link can merge two clusters.
 - The synthetic CEP ranges and city lists are plausible, not a postal database.
 

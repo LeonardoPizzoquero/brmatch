@@ -25,7 +25,16 @@ from brmatch.text import house_number, name_similarity, name_tokens, phonetic, s
 
 DEFAULT_THRESHOLD = 6.0
 NAME_BANDS = ((0.95, "same name", 4.0), (0.85, "close name", 2.5), (0.7, "similar name", 0.5))
-MAX_BLOCK_SIZE = {"cpf": 20, "phone": 20, "email": 20, "name": 60, "name_birth": 60, "address": 30}
+MAX_BLOCK_SIZE = {
+    "cpf": 20,
+    "phone": 20,
+    "email": 20,
+    "name": 60,
+    "name_birth": 60,
+    "name_exact_birth": 20,
+    "first_name_birth": 30,
+    "address": 30,
+}
 
 # Column names people use in Brazilian spreadsheets -> canonical field.
 COLUMN_ALIASES = {
@@ -112,6 +121,9 @@ class Features:
             keys.append(("name", f"{self.first_key}|{self.last_key}"))
         if self.first_key and self.birth:
             keys.append(("name_birth", f"{self.first_key}|{self.birth[:4]}"))
+            # small, precise blocks that survive in large datasets where the keys above get capped
+            keys.append(("first_name_birth", f"{self.first_key}|{self.birth}"))
+            keys.append(("name_exact_birth", f"{' '.join(self.tokens)}|{self.birth}"))
         if self.cep and self.number:
             keys.append(("address", f"{self.cep}|{self.number}"))
         return keys
@@ -175,6 +187,10 @@ def _compare_birth(a: Features, b: Features) -> Evidence | None:
     year_b, month_b, day_b = b.birth.split("-")
     if year_a == year_b and month_a == day_b and day_a == month_b:
         return Evidence("birth_date", "day and month swapped", 1.5)
+    if _hamming_one(a.birth, b.birth) and a.tokens == b.tokens:
+        # On TSE data, pairs with identical names whose dates differ by one digit were the same person
+        # 119 times out of 124; with merely similar names the rule linked far more homonyms.
+        return Evidence("birth_date", "one digit apart, identical names (typo)", 2.5)
     return Evidence("birth_date", "different", -4.0)
 
 

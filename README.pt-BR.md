@@ -24,20 +24,31 @@ O brmatch conhece, e não tem dependências:
 - **Dados sintéticos**: pessoas fictícias com duplicatas conhecidas, para
   testar um processo sem usar dados pessoais reais (LGPD).
 
-## Resultado
+## Resultado com dados reais: candidatos do TSE
 
-| método | perfil | F1 |
-|---|---|---|
-| só nome igual | padrão / deslocado | 0,612 / 0,457 |
-| só CPF igual | padrão / deslocado | 0,778 / 0,553 |
-| **brmatch** | padrão / deslocado | **0,997 / 0,979** |
+O teste de verdade: candidatos das eleições municipais de 2020 e 2024, do
+portal de dados abertos do TSE. Muitas pessoas concorrem nas duas, e o desafio
+é ligar os registros usando **só o nome e a data de nascimento**. Em 2024 o
+CPF não é mais publicado e o e-mail aparece como "não divulgável". O título de
+eleitor serve de gabarito e nunca é mostrado ao brmatch.
 
-**Atenção a esses números.** Os dados são sintéticos, e o gerador e o
-deduplicador foram escritos pelas mesmas pessoas. O teste mostra que o
-brmatch trata os tipos de erro que ele modela, e o quanto ele supera o
-habitual "juntar por CPF". Não é uma medição em dados reais de clientes. O
-perfil deslocado tem apelidos ("Zé") e sobrenome de casamento, que o brmatch
-ainda não trata: é aí que está a revocação que falta.
+As regras foram desenvolvidas com 3 estados (SE, AL, PB), e os outros **23
+estados** foram rodados **uma única vez**, no fim, como teste:
+
+| método | precisão | revocação | F1 |
+|---|---|---|---|
+| nome exato | 0,671 | 0,928 | 0,779 |
+| nome + data exatos | 1,000 | 0,916 | 0,956 |
+| **brmatch** | 0,998 | 0,950 | **0,973** |
+
+São 973 mil candidaturas e 180 mil pares verdadeiros. O brmatch recupera 40%
+dos pares que a comparação exata perde, com quase a mesma precisão.
+Reproduza com `python benchmarks/tse.py --download`. Os dados são públicos,
+mas pessoais, por isso ficam só na sua máquina.
+
+Nos dados sintéticos (com CPF, telefone e endereço), o F1 é de 0,997 no perfil
+padrão e 0,979 no deslocado. Como o gerador e o deduplicador foram escritos
+juntos, a tabela acima, com dados reais, é a que vale.
 
 ## Instalação e uso
 
