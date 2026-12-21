@@ -1,6 +1,6 @@
 """Evaluator for tse-candidates.
 
-Gates: static check, one label per record, at most MAX_SECONDS per state.
+Gates: static check, one label per record, at most MAX_SECONDS of CPU per state.
 Score (maximize) = pairwise F1 over all states of the split, counting pairs of
 records that share a label against pairs that share a person id.
 
