@@ -1,7 +1,8 @@
 """Batch rules: rarity and ambiguity, counted in people (clusters), not records. Fictional data."""
 
 from brmatch import deduplicate
-from brmatch.batch import date_agreement, date_slip
+from brmatch.batch import date_agreement
+from brmatch.coincidence import date_slip
 
 # Distinct fictional people with rare, unrelated names: they give the batch realistic frequencies.
 CROWD = [
@@ -152,7 +153,7 @@ def test_close_names_with_a_date_slip_are_linked() -> None:
     ]
     result = deduplicate([*pair, *CROWD])
     assert result.clusters[0] == result.clusters[1]
-    link = next(link for link in result.links if link.rule == "date_slip")
+    link = next(link for link in result.links if link.rule == "coincidence")
     assert "typing slip" in link.evidence[-1].outcome
 
 
@@ -165,14 +166,14 @@ def test_date_slip_needs_close_names() -> None:
     assert result.clusters[0] != result.clusters[1]
 
 
-def test_date_slip_is_ambiguous_with_a_third_person() -> None:
+def test_three_versions_of_one_rare_name_are_one_person() -> None:
     trio = [
         {"name": "Joaquina Benedita Prates", "birth_date": "12/03/1970"},
         {"name": "Joaquina Benedta Prates", "birth_date": "21/03/1970"},
         {"name": "Joaquina Bendita Prates", "birth_date": "13/03/1970"},
     ]
     result = deduplicate([*trio, *CROWD])
-    assert not linked(result, "date_slip")
+    assert len(set(result.clusters[:3])) == 1
 
 
 def test_same_last_name_and_birth_with_close_names() -> None:

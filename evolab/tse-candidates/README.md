@@ -25,7 +25,7 @@ def resolve(records: list[dict[str, str]]) -> list:
   `compare_features`), plus `collections itertools heapq math bisect functools operator re
   unicodedata typing dataclasses array string difflib`.
 - You see the whole state at once, so dataset-level statistics (how common a name is) are fair game.
-- At most 120 s per state.
+- At most 120 s of CPU per state.
 
 ## Score (higher is better)
 
@@ -35,15 +35,14 @@ both get the same label. The feedback breaks errors down by state and by kind
 
 ## Splits
 
-- **dev** (scored here): 77 instances. Municipal elections: SE, AL and PB
-  with 2020 and 2024; ES, SC, PI, RN and MS with 2016 and 2020; BA, CE, GO, MT and TO with 2012
-  and 2016; PE, PA, MA, PR and RS with 2008 and 2012; MG, RJ, AM, RO and AC with 2004 and 2008.
-  General elections: all 27 units with 2018 and 2022, and with 2010 and 2014. The last six groups
-  were the holdouts of rounds 1 to 6: once a holdout is used for a decision, it becomes development
-  data.
+- **dev** (scored here): 117 instances. Municipal elections: SE, AL and PB with 2020 and 2024; ES, SC,
+  PI, RN and MS with 2016 and 2020; BA, CE, GO, MT and TO with 2012 and 2016; PE, PA, MA, PR and RS
+  with 2008 and 2012; MG, RJ, AM, RO and AC with 2004 and 2008; SP, AP, RR, RS, PE, GO, MT, PB, BA,
+  PR, CE, SC and PA with 2000 and 2004. General elections, all 27 units: 2018 and 2022, 2010 and
+  2014, 2002 and 2006. Most of these were holdouts of earlier rounds: once a holdout is used for a
+  decision, it becomes development data.
 - **holdout** (hidden; a human runs `evolab validate`): **municipal elections of 2000 and 2004** in
-  SP, AP and RR, and **general elections of 2002 and 2006** in all 27 units: election pairs never
-  used before. It was used once, for the brmatch 0.4 decision; the next round needs a new one.
+  MG, RJ, MA, ES and AM. Never used yet.
 
 `evolab evolve` shows the agent `matching.py` and `text.py` (declared as `context` in
 `problem.toml`), so it can build on brmatch's internals.
@@ -60,7 +59,7 @@ EVOLAB_PROBLEMS=path/to/brmatch/evolab evolab submit tse-candidates my_resolver.
 
 ## Results so far
 
-Seven rounds, each with its own holdout. A holdout used for a decision becomes dev data.
+Nine rounds, each with its own holdout. A holdout used for a decision becomes dev data.
 
 **Round 1** (dev: SE, AL, PB 2020×2024; holdout: ES, SC, PI, RN, MS 2016×2020)
 
@@ -91,7 +90,7 @@ The bound is a round number picked on dev, before the holdout was run.
 **Round 3: autonomous** (dev: the 13 states above; holdout: PE, PA, MA, PR, RS 2008×2012)
 
 The first run of `evolab evolve`: 60 generations with Claude Sonnet as the mutator, 3 in
-parallel, about 90 minutes, no human edits. 60 of 60 candidates were valid and 16 were new
+parallel, about 45 minutes, no human edits. 60 of 60 candidates were valid and 16 were new
 bests. The rule fixed before looking at the holdout was to validate only the best dev candidate.
 
 | candidate | dev F1 | holdout F1 | missed / wrong pairs (holdout) | verdict |
@@ -247,6 +246,45 @@ two round 6 candidates; adopt 0.4 if it beats 0.3.
 - *Published benchmark* (2020×2024, 23 states, not used for the decision): F1 0.9752 (7,999 missed
   / 759 wrong) against 0.9751 (8,045 / 728) for 0.3. Synthetic benchmark: F1 unchanged (0.997 /
   0.979).
+
+**Round 8: Claude Opus 5.6** (dev: 107 instances; holdout: municipal 2000×2004 in RS, PE, GO, MT, PB)
+
+40 generations with effort high, 2 at a time, about 80 minutes, starting from brmatch 0.4. The
+evaluator now scores several states at once and counts CPU time, so a candidate takes about 2 minutes
+instead of 7 and a busy machine cannot fail it.
+
+| | dev F1 | holdout F1 | missed / wrong on the holdout |
+|---|---|---|---|
+| brmatch 0.4 | 0.99075 | 0.97811 | 685 / 588 |
+| [Opus 5.6, #39](../../examples/evolab/round8_opus_best.py) | **0.99225** | **0.97991** | **592 / 578** |
+
+- **Verdict: accepted.** It finds more pairs *and* makes fewer wrong links.
+- Its first three candidates failed on a bug of brmatch itself: `phonetic("H")` crashed. Fixed in 0.4.1;
+  the three were scored again, and one of them led the run for a while.
+
+**Round 9: one model instead of two rules** (holdout: municipal 2000×2004 in BA, PR, CE, SC, PA)
+
+#39 is one idea: how many *other* people would match this well by chance, estimated from word and date
+frequencies, corrected by the people who really carry those words, and compared with how often
+somebody in the batch has that many records. Turning its parts off one at a time (on 65 dev files)
+showed that the correction matters most (67 fewer wrong links), then the comparison with the batch
+(16) and telling siblings apart (6). Joined spellings, name suffixes, one-off first names, partly equal
+dates and the last pass changed almost nothing. The core became `brmatch.coincidence`, and it made both
+rules added in 0.4 (`date_slip`, `same_last_name_and_birth`) redundant, so they are gone.
+
+| | holdout F1 | precision / recall | missed / wrong |
+|---|---|---|---|
+| brmatch 0.4.1 | 0.97489 | 0.97715 / 0.97264 | 1,037 / 862 |
+| **brmatch 0.5** | **0.97620** | 0.97734 / 0.97507 | 945 / 857 |
+| #39 (reference) | 0.97738 | 0.97949 / 0.97528 | 937 / 774 |
+
+- **Verdict: brmatch 0.5 accepted.** The rule was written before the run: 0.5 has to beat 0.4.1.
+- #39 is still ahead, mostly because it also *splits* suspicious groups of three or more records, which
+  the library does not do. That part looked useless on the dev files and was worth about 80 wrong
+  links here: the next thing to try.
+- *Published benchmark* (2020×2024, 23 states, not used for the decision): F1 0.9753 (7,912 missed / 800
+  wrong) against 0.9752 (7,999 / 759) for 0.4. Synthetic benchmark: 0.997 / 0.981 (was 0.997 / 0.979).
+- A known limit: twins with names one letter apart ("Josiane" and "Josilane") look like a typo.
 
 ## Ideas
 
