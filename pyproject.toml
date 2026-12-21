@@ -1,6 +1,6 @@
 [project]
 name = "brmatch"
-version = "0.4.1"
+version = "0.5.0"
 description = "Brazilian record matching: validate and normalize CPF, CNPJ (incl. alphanumeric), phones, CEPs, names and addresses; deduplicate people records; generate synthetic test data with known duplicates. Library, CLI and MCP server."
 readme = "README.md"
 license = "MIT"
