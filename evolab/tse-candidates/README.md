@@ -35,14 +35,14 @@ both get the same label. The feedback breaks errors down by state and by kind
 
 ## Splits
 
-- **dev** (scored here): 23 states, about 737,000 records, municipal elections. SE, AL and PB
+- **dev** (scored here): 50 instances, about 795,000 records. Municipal elections: SE, AL and PB
   with 2020 and 2024; ES, SC, PI, RN and MS with 2016 and 2020; BA, CE, GO, MT and TO with 2012
   and 2016; PE, PA, MA, PR and RS with 2008 and 2012; MG, RJ, AM, RO and AC with 2004 and 2008.
-  The last four groups were the holdouts of rounds 1 to 4: once a holdout is used for a
-  decision, it becomes development data.
-- **holdout** (hidden; a human runs `evolab validate`): the **general elections** (state and
-  federal offices) of **2018 and 2022**, all 27 units, about 58,000 records. It was used once,
-  in round 5, to accept brmatch 0.3; the next round needs a new one (for example 2014 x 2018).
+  General elections: all 27 units with 2018 and 2022. The last five groups were the holdouts of
+  rounds 1 to 5: once a holdout is used for a decision, it becomes development data.
+- **holdout** (hidden; a human runs `evolab validate`): the **general elections of 2010 and
+  2014**, all 27 units. It was used once, in round 6; the next round needs a new one (for
+  example the general elections of 2006 and 2010).
 
 `evolab evolve` shows the agent `matching.py` and `text.py` (declared as `context` in
 `problem.toml`), so it can build on brmatch's internals.
@@ -59,7 +59,7 @@ EVOLAB_PROBLEMS=path/to/brmatch/evolab evolab submit tse-candidates my_resolver.
 
 ## Results so far
 
-Five rounds, each with its own holdout. A holdout used for a decision becomes dev data.
+Six rounds, each with its own holdout. A holdout used for a decision becomes dev data.
 
 **Round 1** (dev: SE, AL, PB 2020×2024; holdout: ES, SC, PI, RN, MS 2016×2020)
 
@@ -189,6 +189,31 @@ and the four-election set below is not worse than 0.2.
 - *Published benchmark* (2020×2024, 23 states, not used for the decision): brmatch 0.3 F1
   0.9751 (8,045 missed / 728 wrong), against 0.9739 (8,797 / 371) for 0.2 and 0.9756 (8,051 / 564)
   for the round 4 candidate. Same recall as the evolved rules, a little less precision.
+
+**Round 6: Opus or Sonnet?** (dev: the 50 instances above; holdout: general elections 2010×2014)
+
+Two `evolab evolve` runs, identical except the model, both starting from brmatch 0.3 with the same
+focus (pairs whose name *and* birth date both differ slightly, with rules that count people and use
+expected chance coincidences): 60 generations, 3 workers, a 3-hour cap. A: Claude Opus 5.5 with
+effort high. B: Claude Sonnet. Decision rule fixed beforehand: validate once the best dev candidate
+of each run, next to brmatch 0.3; a candidate is accepted if it beats 0.3 on the holdout.
+
+| | dev F1 | holdout F1 | generations (valid) | new bests | s / generation | best candidate |
+|---|---|---|---|---|---|---|
+| brmatch 0.3 | 0.99192 | 0.99382 | | | | library |
+| [Opus 5.5 high](../../examples/evolab/round6_opus_best.py) | **0.99238** | **0.99531** | 54 (28) | 7 | 609 | 821 lines |
+| [Sonnet](../../examples/evolab/round6_sonnet_best.py) | 0.99229 | 0.99523 | 60 (50) | 9 | 448 | 168 lines |
+
+- **Verdict: both accepted** (precision / recall on the holdout: 0.99605 / 0.99458 for Opus,
+  0.99670 / 0.99376 for Sonnet, 0.99686 / 0.99080 for 0.3). Both raise recall, at a small cost in
+  precision. Neither enters the library as is: they will be reviewed and rewritten, as in round 5.
+- **Opus vs Sonnet**: a tie in quality (0.00008 apart on the holdout), not in cost. Opus wrote
+  heavier rules: half of its candidates exceeded the time limit or crashed, each generation took
+  36% longer, and its best candidate is five times longer. One run per model is one sample, so this
+  is a hint, not a law; on this problem, a stronger mutator did not buy a better rule.
+- *Harness bug found in this round*: a note containing "→" crashed the Sonnet run after 41
+  generations on a Windows console. Fixed in evolab 0.3.1; the run resumed from its archive with
+  the remaining 19 generations and 55 minutes.
 
 ## Ideas
 
