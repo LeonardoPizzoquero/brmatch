@@ -35,9 +35,11 @@ both get the same label. The feedback breaks errors down by state and by kind
 
 ## Splits
 
-- **dev** (scored here): SE, AL and PB, elections 2020 and 2024. About 49,000 records.
-- **holdout** (hidden; a human runs `evolab validate`): ES, SC, PI, RN and MS, elections
-  **2016 and 2020**. These are other states and another pair of elections, never used to develop brmatch.
+- **dev** (scored here): SE, AL and PB with elections 2020 and 2024, plus ES, SC, PI, RN and MS
+  with 2016 and 2020. About 168,000 records. The second group was the first holdout: once it was
+  used to reject a rule, it became development data.
+- **holdout** (hidden; a human runs `evolab validate`): BA, CE, GO, MT and TO, elections
+  **2012 and 2016**. These are other states and another pair of elections, never used to develop brmatch.
 
 ## Setup
 
@@ -51,26 +53,38 @@ EVOLAB_PROBLEMS=path/to/brmatch/evolab evolab submit tse-candidates my_resolver.
 
 ## Results so far
 
+Two rounds, each with its own holdout. A holdout used for a decision becomes dev data.
+
+**Round 1** (dev: SE, AL, PB 2020×2024; holdout: ES, SC, PI, RN, MS 2016×2020)
+
 | candidate | dev F1 | holdout F1 | verdict |
 |---|---|---|---|
-| [baseline](baseline.py): brmatch `deduplicate` | 0.99447 | **0.99197** | current best |
+| brmatch 0.1 `deduplicate` | 0.99447 | **0.99197** | kept |
 | [name rarity rule](../../examples/evolab/rarity_rule_rejected.py) | **0.99586** | 0.99184 | **rejected**: overfit |
 
-The rarity rule links pairs with the same birth date and first name when the
-shared name tokens are rare in the dataset. It looked like a clear win on dev,
-and an ablation even showed that the rarity part was what kept precision up.
-On the holdout it added 67 wrong links for 52 recovered pairs. A higher
-threshold might work, but choosing it now would use the holdout as dev data.
-The next attempt needs a new holdout (for example 2012 x 2016) or a rule that
-is justified without tuning.
+The rarity rule linked pairs with the same birth date and first name whenever the
+shared tokens were rare. On the holdout it added 67 wrong links for 52 recovered pairs.
 
-Remaining errors of the baseline on the holdout: 177 missed with a different
-name and the same birth date, 67 missed with the same name and a different
-date, 51 missed with both different; 33 wrong links.
+**Round 2** (dev: the 8 states above; holdout: BA, CE, GO, MT, TO 2012×2016)
+
+| candidate | dev F1 | holdout F1 | verdict |
+|---|---|---|---|
+| brmatch 0.1 `deduplicate` | 0.99408 | 0.98998 | |
+| [given-names rule](../../examples/evolab/given_names_rule.py) | **0.99485** | **0.99062** | **accepted**: brmatch 0.2 |
+
+The given-names rule targets surname changes. It links two records with the
+same first two names and the same birth date when the expected number of
+chance coincidences, (records with those given names) × (records born that
+day) / (records), is below 0.001. On dev, every pair under that bound was the
+same person (47 of 47). On the holdout it recovered 44 pairs for 3 wrong links.
+The bound is a round number picked on dev, before the holdout was run.
+
+`baseline.py` now runs brmatch 0.2, which includes this rule.
 
 ## Ideas
 
 - **Name frequency** (tried, see above): it helps on dev but did not transfer. Combine it with
   something else, or calibrate it per state instead of with a fixed threshold.
-- **Surname changes**: same given names, same birth date and one different surname. When is that safe?
+- **Surname changes** (partly solved, see round 2): only when the given names have 3+ tokens.
+- **Same name, different birth date** is now the largest group of missed pairs on the holdout (230).
 - **Clustering**: union-find chains errors. Check that a new link agrees with the rest of the cluster.
