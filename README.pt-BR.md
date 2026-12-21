@@ -39,10 +39,13 @@ estados** foram rodados **uma única vez**, no fim, como teste:
 |---|---|---|---|
 | nome exato | 0,671 | 0,928 | 0,779 |
 | nome + data exatos | 1,000 | 0,916 | 0,956 |
-| **brmatch** | 0,998 | 0,950 | **0,973** |
+| brmatch 0.1 | 0,998 | 0,950 | 0,973 |
+| **brmatch 0.2** | 0,998 | 0,951 | **0,974** |
 
-São 973 mil candidaturas e 180 mil pares verdadeiros. O brmatch recupera 40%
-dos pares que a comparação exata perde, com quase a mesma precisão.
+São 973 mil candidaturas e 180 mil pares verdadeiros. O brmatch recupera 42%
+dos pares que a comparação exata perde, com quase a mesma precisão. A versão
+0.2 traz uma regra para troca de sobrenome, encontrada com o evolab e aprovada
+num teste separado (outros estados, eleições de 2012 e 2016).
 Reproduza com `python benchmarks/tse.py --download`. Os dados são públicos,
 mas pessoais, por isso ficam só na sua máquina.
 

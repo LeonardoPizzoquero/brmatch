@@ -49,9 +49,13 @@ public but personal, so it stays on your machine).
 |---|---|---|---|---|---|
 | exact name | 0.671 | 0.928 | 0.779 | 12,933 | 81,981 |
 | exact name + birth date | 1.000 | 0.916 | 0.956 | 15,189 | 58 |
-| **brmatch** | 0.998 | 0.950 | **0.973** | 9,075 | 311 |
+| brmatch 0.1 | 0.998 | 0.950 | 0.973 | 9,075 | 311 |
+| **brmatch 0.2** | 0.998 | 0.951 | **0.974** | 8,797 | 371 |
 
-On the development states brmatch reached F1 0.9945 (vs 0.977 for exact name +
+brmatch 0.2 adds the surname-change rule found with evolab (see below). It was accepted on a
+different holdout (other states, 2012 x 2016) and only re-measured here, not tuned.
+
+On the development states brmatch 0.1 reached F1 0.9945 (vs 0.977 for exact name +
 birth date). The drop to 0.973 on the test states is the honest generalization
 gap, and the reason for keeping a held-out set. Two rules came from the
 development data. First, birth dates that differ in one digit are usually typos
@@ -86,9 +90,10 @@ on a laptop (pure Python).
 
 `evolab/tse-candidates/` is an [evolab](https://github.com/LeonardoPizzoquero/evolab) problem
 built on this benchmark. An agent writes `resolve(records)`, is scored on three development
-states, and a human validates on a hidden holdout (other states, 2016 x 2020). The first
-attempt, a name-rarity rule, won on dev and **lost on the holdout**, so it was not merged. The
-details are in the [problem README](evolab/tse-candidates/README.md).
+states, and a human validates on a hidden holdout made of other states and other elections. The
+first attempt, a name-rarity rule, won on dev and **lost on the holdout**, so it was not merged.
+The second, a given-names rule for surname changes, **won on a fresh holdout** (2012 x 2016)
+and is part of brmatch 0.2. The details are in the [problem README](evolab/tse-candidates/README.md).
 
 ## Install
 
@@ -150,13 +155,16 @@ claude mcp add brmatch -- brmatch mcp
    first+last name, phonetic first name+birth year, or CEP+number. Very common keys are skipped.
 3. **Score** each pair by adding evidence. Two different valid CPFs: −10. Same CPF: +8.
    Same name: +4. Same birth date: +3. Swapped day/month: +1.5. Different first name: −6. And so on.
-4. **Link** pairs scoring at least 6 (`--threshold`), and merge the links into clusters.
+4. **Surname changes** (batch only): same two given names and same birth date are accepted
+   when that combination is so rare in the batch that fewer than 0.001 people are expected to
+   share it by chance. `compare` (a single pair) cannot see the batch, so it never applies this rule.
+5. **Link** pairs scoring at least 6 (`--threshold`), and merge the links into clusters.
 
 ## Limitations
 
 - People records only (no companies yet), Portuguese names, Brazilian formats.
-- No nickname dictionary or married-name modelling yet. On TSE data, a changed surname with no
-  other field to confirm it is left unlinked on purpose: precision first.
+- No nickname dictionary. Surname changes are linked only for rare given names with the same
+  birth date; otherwise they are left unlinked on purpose: precision first.
 - Linking is transitive. A wrong link can merge two clusters.
 - The synthetic CEP ranges and city lists are plausible, not a postal database.
 

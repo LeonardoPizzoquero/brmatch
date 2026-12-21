@@ -80,6 +80,28 @@ def test_precise_blocking_keys_survive_huge_name_blocks() -> None:
     assert result.clusters[-1] == result.clusters[-2]
 
 
+def test_surname_change_needs_a_rare_combination_in_the_batch() -> None:
+    married = [
+        {"name": "Joana Darc Ferreira", "birth_date": "05/06/1980"},
+        {"name": "Joana Darc Albuquerque", "birth_date": "05/06/1980"},
+    ]
+    assert not compare(*married).match  # pairwise, without batch statistics: too risky
+    crowd = [{"name": f"Pessoa {i} Silva", "birth_date": f"{1 + i % 28:02d}/03/1970"} for i in range(6000)]
+    result = deduplicate([*married, *crowd])
+    assert result.clusters[0] == result.clusters[1]
+    explanation = [link for link in result.links if (link.left, link.right) == (0, 1)]
+    assert explanation
+
+
+def test_common_given_names_on_a_common_birthday_are_not_merged() -> None:
+    same_day = [
+        {"name": f"Maria Jose {surname}", "birth_date": "01/01/1970"} for surname in ("Silva", "Souza")
+    ]
+    crowd = [{"name": f"Maria Jose X{i} Y", "birth_date": "01/01/1970"} for i in range(30)]
+    result = deduplicate([*same_day, *crowd])
+    assert result.clusters[0] != result.clusters[1]
+
+
 @pytest.mark.parametrize(
     ("change", "outcome"),
     [

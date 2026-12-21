@@ -1,7 +1,8 @@
 """Build the dev and holdout instances from TSE open data.
 
-dev:     SE, AL, PB, elections 2020 and 2024 (the brmatch development states)
-holdout: ES, SC, PI, RN, MS, elections 2016 and 2020 (never used to develop brmatch)
+dev:     SE, AL, PB with elections 2020 and 2024, plus ES, SC, PI, RN, MS with 2016 and 2020
+         (the second group was the first holdout; once used for a decision it became dev data)
+holdout: BA, CE, GO, MT, TO, elections 2012 and 2016 (never used to develop brmatch)
 
 Records hold only the full name and the birth date. The ground truth (voter
 registration number, turned into opaque person ids) is written to a separate
@@ -22,10 +23,17 @@ import zipfile
 from pathlib import Path
 
 URL = "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_{year}.zip"
-SPLITS = {
-    "dev": {"states": ("SE", "AL", "PB"), "years": (2020, 2024)},
-    "holdout": {"states": ("ES", "SC", "PI", "RN", "MS"), "years": (2016, 2020)},
+# split -> [(states, (first election, second election)), ...]
+SPLITS: dict[str, list[tuple[tuple[str, ...], tuple[int, int]]]] = {
+    "dev": [
+        (("SE", "AL", "PB"), (2020, 2024)),
+        (("ES", "SC", "PI", "RN", "MS"), (2016, 2020)),
+    ],
+    "holdout": [
+        (("BA", "CE", "GO", "MT", "TO"), (2012, 2016)),
+    ],
 }
+TITLE_LENGTH = 12
 
 
 def _archive(raw_dir: Path, year: int) -> Path:
@@ -46,6 +54,8 @@ def _load(raw_dir: Path, state: str, years: tuple[int, ...]) -> tuple[list[dict[
         for row in csv.DictReader(io.StringIO(raw), delimiter=";"):
             if row["SQ_CANDIDATO"] in seen:  # second-round rows repeat the same candidacy
                 continue
+            if len(row["NR_TITULO_ELEITORAL_CANDIDATO"]) != TITLE_LENGTH:
+                continue  # no ground truth for this row
             seen.add(row["SQ_CANDIDATO"])
             records.append({"name": row["NM_CANDIDATO"], "birth_date": row["DT_NASCIMENTO"]})
             titles.append(row["NR_TITULO_ELEITORAL_CANDIDATO"])
@@ -56,14 +66,20 @@ def _load(raw_dir: Path, state: str, years: tuple[int, ...]) -> tuple[list[dict[
 
 def prepare(data_dir: Path) -> None:
     data_dir = Path(data_dir)
-    for split, spec in SPLITS.items():
+    for split, groups in SPLITS.items():
         records_dir = data_dir / split
         truth_dir = data_dir / "truth" / split
         records_dir.mkdir(parents=True, exist_ok=True)
         truth_dir.mkdir(parents=True, exist_ok=True)
-        for state in spec["states"]:
-            records, truth = _load(data_dir / "raw", state, spec["years"])
-            (records_dir / f"{state}.json").write_text(
-                json.dumps(records, ensure_ascii=False), encoding="utf-8"
-            )
-            (truth_dir / f"{state}.json").write_text(json.dumps(truth), encoding="utf-8")
+        for states, years in groups:
+            for state in states:
+                _write_state(data_dir, records_dir, truth_dir, state, years)
+
+
+def _write_state(
+    data_dir: Path, records_dir: Path, truth_dir: Path, state: str, years: tuple[int, int]
+) -> None:
+    name = f"{state}-{years[0]}-{years[1]}"
+    records, truth = _load(data_dir / "raw", state, years)
+    (records_dir / f"{name}.json").write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
+    (truth_dir / f"{name}.json").write_text(json.dumps(truth), encoding="utf-8")

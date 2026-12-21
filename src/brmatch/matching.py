@@ -8,7 +8,7 @@ threshold are linked, and linked pairs are merged into clusters.
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from typing import Any
@@ -24,6 +24,7 @@ from brmatch.documents import (
 from brmatch.text import house_number, name_similarity, name_tokens, phonetic, simplify, street_core
 
 DEFAULT_THRESHOLD = 6.0
+MAX_EXPECTED_COINCIDENCES = 0.001
 NAME_BANDS = ((0.95, "same name", 4.0), (0.85, "close name", 2.5), (0.7, "similar name", 0.5))
 MAX_BLOCK_SIZE = {
     "cpf": 20,
@@ -217,11 +218,51 @@ def _compare_address(a: Features, b: Features) -> Evidence | None:
     return None
 
 
-def compare_features(a: Features, b: Features, threshold: float = DEFAULT_THRESHOLD) -> Comparison:
+@dataclass(frozen=True)
+class DatasetStats:
+    """Frequencies over the whole batch, for rules that depend on how common a value is."""
+
+    size: int
+    given_names: Counter[tuple[str, ...]]
+    births: Counter[str]
+
+    @classmethod
+    def from_features(cls, features: Sequence[Features]) -> DatasetStats:
+        return cls(
+            size=len(features),
+            given_names=Counter(f.tokens[:2] for f in features if len(f.tokens) >= 3),
+            births=Counter(f.birth for f in features if f.birth),
+        )
+
+    def expected_coincidences(self, given_names: tuple[str, ...], birth: str) -> float:
+        """Expected number of records sharing both these given names and this birth date by chance."""
+        return self.given_names[given_names] * self.births[birth] / self.size if self.size else 0.0
+
+
+def _compare_given_names(a: Features, b: Features, stats: DatasetStats | None) -> Evidence | None:
+    """Surname changes (marriage, divorce): same two given names and same birth date, when that
+    combination is too rare in the batch to be a coincidence. Found with evolab on TSE data:
+    on held-out states it recovered 44 pairs for 3 wrong links."""
+    if stats is None or not a.birth or a.birth != b.birth:
+        return None
+    if len(a.tokens) < 3 or len(b.tokens) < 3 or a.tokens[:2] != b.tokens[:2] or a.tokens == b.tokens:
+        return None
+    expected = stats.expected_coincidences(a.tokens[:2], a.birth)
+    if expected >= MAX_EXPECTED_COINCIDENCES:
+        return None
+    return Evidence("name", f"same given names, surname changed ({expected:.4f} coincidences expected)", 3.0)
+
+
+def compare_features(
+    a: Features,
+    b: Features,
+    threshold: float = DEFAULT_THRESHOLD,
+    stats: DatasetStats | None = None,
+) -> Comparison:
+    """Score a pair. ``stats`` (batch frequencies) enables the rarity-based given-names rule."""
+    name = _compare_given_names(a, b, stats) or _compare_name(a, b)
     evidence = [
-        e
-        for e in (_compare_cpf(a, b), _compare_name(a, b), _compare_birth(a, b), _compare_address(a, b))
-        if e is not None
+        e for e in (_compare_cpf(a, b), name, _compare_birth(a, b), _compare_address(a, b)) if e is not None
     ]
     evidence += _compare_contacts(a, b)
     score = round(sum(e.points for e in evidence), 2)
@@ -290,13 +331,17 @@ def deduplicate(
     threshold: float = DEFAULT_THRESHOLD,
     mapping: Mapping[str, str] | None = None,
 ) -> DedupResult:
-    """Cluster records that describe the same person."""
+    """Cluster records that describe the same person.
+
+    Unlike ``compare``, this sees the whole batch, so it can also use rarity: a surname
+    change is accepted when the given names and birth date are too rare to be a coincidence."""
     features = [Features.from_record(canonicalize(r, mapping)) for r in records]
+    stats = DatasetStats.from_features(features)
     pairs = candidate_pairs(features)
     union = _UnionFind(len(features))
     links = []
     for i, j in sorted(pairs):
-        comparison = compare_features(features[i], features[j], threshold)
+        comparison = compare_features(features[i], features[j], threshold, stats)
         if comparison.match:
             union.union(i, j)
             links.append(Link(i, j, comparison.score))
