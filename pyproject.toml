@@ -39,6 +39,7 @@ ignore = ["PLR2004", "PLR0913"]
 "benchmarks/*" = ["E402"]  # scripts put src/ on sys.path before importing brmatch
 # Rules exactly as `evolab evolve` wrote them (only reformatted): kept as validated, not refactored.
 "examples/evolab/round3_autonomous_best.py" = ["I001", "B905", "PLR0912", "PLR0915", "SIM114", "B007"]
+"examples/evolab/round4_precision_best.py" = ["I001", "B905", "PLR0912", "PLR0915", "SIM114", "B007"]
 
 [tool.mypy]
 python_version = "3.11"

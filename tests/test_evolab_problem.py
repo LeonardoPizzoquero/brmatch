@@ -3,6 +3,7 @@
 
 import importlib.util
 import json
+import zipfile
 from pathlib import Path
 from types import ModuleType
 
@@ -108,3 +109,27 @@ def test_redact_traceback_keeps_frames_and_types() -> None:
     assert 'File "candidate.py", line 3' in redacted
     assert "KeyError: <message withheld" in redacted
     assert "MARIA" not in redacted
+
+
+def test_prepare_keeps_candidacies_whose_sequence_restarts_per_municipality(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Up to 2004, SQ_CANDIDATO restarts in every municipality; only true repeats are dropped."""
+    prepare = load("prepare")
+    header = "SQ_CANDIDATO;NM_CANDIDATO;DT_NASCIMENTO;NR_TITULO_ELEITORAL_CANDIDATO"
+    rows = [
+        "1;ANA SOUZA;01/02/1960;000000000001",  # municipality A
+        "1;BRUNO LIMA;03/04/1970;000000000002",  # municipality B, same sequence number
+        "1;BRUNO LIMA;03/04/1970;000000000002",  # second round: the same candidacy again
+        "2;CARLA DIAS;05/06/1980;123",  # no valid voter registration: no ground truth
+    ]
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    with zipfile.ZipFile(raw / "consulta_cand_2004.zip", "w") as archive:
+        archive.writestr("consulta_cand_2004_XX.csv", "\n".join([header, *rows]).encode("latin-1"))
+    monkeypatch.delenv("TSE_DATA_DIR", raising=False)
+
+    records, truth = prepare._load(raw, "XX", (2004,))
+
+    assert [r["name"] for r in records] == ["ANA SOUZA", "BRUNO LIMA"]
+    assert len(set(truth)) == 2

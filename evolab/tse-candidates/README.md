@@ -35,12 +35,12 @@ both get the same label. The feedback breaks errors down by state and by kind
 
 ## Splits
 
-- **dev** (scored here): 13 states, about 350,000 records. SE, AL and PB with elections 2020 and
-  2024; ES, SC, PI, RN and MS with 2016 and 2020; BA, CE, GO, MT and TO with 2012 and 2016. The last
-  two groups were the holdouts of rounds 1 and 2: once a holdout is used for a decision, it becomes
-  development data.
-- **holdout** (hidden; a human runs `evolab validate`): PE, PA, MA, PR and RS, elections
-  **2008 and 2012**. Other states and another pair of elections, never used to develop brmatch.
+- **dev** (scored here): 18 states, about 560,000 records. SE, AL and PB with elections 2020 and
+  2024; ES, SC, PI, RN and MS with 2016 and 2020; BA, CE, GO, MT and TO with 2012 and 2016; PE, PA,
+  MA, PR and RS with 2008 and 2012. The last three groups were the holdouts of rounds 1 to 3: once
+  a holdout is used for a decision, it becomes development data.
+- **holdout** (hidden; a human runs `evolab validate`): MG, RJ, AM, RO and AC, elections
+  **2004 and 2008**. Other states and another pair of elections, never used to develop brmatch.
 
 `evolab evolve` shows the agent `matching.py` and `text.py` (declared as `context` in
 `problem.toml`), so it can build on brmatch's internals.
@@ -57,7 +57,7 @@ EVOLAB_PROBLEMS=path/to/brmatch/evolab evolab submit tse-candidates my_resolver.
 
 ## Results so far
 
-Three rounds, each with its own holdout. A holdout used for a decision becomes dev data.
+Four rounds, each with its own holdout. A holdout used for a decision becomes dev data.
 
 **Round 1** (dev: SE, AL, PB 2020×2024; holdout: ES, SC, PI, RN, MS 2016×2020)
 
@@ -106,6 +106,46 @@ It generalizes across states and elections, but some rules lean on the shape of 
 appears exactly twice" is a much stronger signal here than in a customer database. Before it
 enters brmatch, the rules need a formulation that does not assume that shape, with their own
 `Evidence`, and a re-measure on both benchmarks.
+
+**Round 4: precision** (dev: the 18 states above; holdout: MG, RJ, AM, RO, AC 2004×2008)
+
+`evolab evolve --focus` asked for fewer wrong links, and for rules that would hold outside TSE
+data (no reliance on group sizes; expected-coincidence estimates instead). 60 generations from
+the round 3 winner, Claude Sonnet. Only 3 new bests, all in the first 13 generations: the
+search plateaued early. Decision rule fixed beforehand: validate the best dev candidate once,
+next to the two references.
+
+| candidate | dev F1 | holdout F1 | precision / recall (holdout) | missed / wrong (holdout) |
+|---|---|---|---|---|
+| brmatch 0.2 | 0.99057 | 0.97703 | 0.98913 / 0.96523 | 1,161 / 354 |
+| round 3 winner | 0.99452 | 0.98313 | 0.98514 / 0.98113 | 630 / 494 |
+| [round 4 #15](../../examples/evolab/round4_precision_best.py) | **0.99467** | **0.98413** | 0.98772 / 0.98056 | 649 / 407 |
+
+It makes the round 3 "mutual best name match on the same birth date" rule stricter: no
+second plausible partner, and a low expected number of chance coincidences. On the holdout it
+removes 87 wrong links for 19 more missed pairs. Accepted on the holdout; not in the library yet,
+for the same reason as round 3.
+
+*Diagnostic, not used for the decision*: the same five states with **three** elections
+(2004, 2008, 2012), where a person can appear three times. F1: brmatch 0.2 0.98219, round 3
+0.98628, round 4 0.98618 (precision 0.99186 vs 0.98948). The evolved rules keep most of their
+gain when the "appears exactly twice" shape no longer holds.
+
+*Published benchmark* (2020×2024, the 23 states outside the original dev, `benchmarks/tse.py`;
+not used for any decision): brmatch 0.2 F1 0.9739 (8,797 missed / 371 wrong), round 3 0.9753
+(8,038 / 689), round 4 0.9756 (8,051 / 564). The gain is real but much smaller there than on the
+holdouts (+0.0017 vs +0.005 to +0.007): most pairs brmatch misses in 2020×2024 differ in both name
+and birth date, which none of the evolved rules address.
+
+*Data fix found in this round*: up to 2004, `SQ_CANDIDATO` restarts in every municipality, and
+`prepare.py` dropped repeated values as second-round rows, which discarded most of the 2004
+records (98% in MG). The first holdout run of this round was therefore meaningless; it was discarded, the
+key became (`SQ_CANDIDATO`, voter registration), and the holdout was rebuilt and run once. The
+same bug dropped 47 of 557,000 dev records and 37 of 207,000 records of the round 3 holdout,
+too few to change any earlier conclusion.
+
+The 170 "wrong: same name, same birth" pairs on this holdout are probably ground-truth noise
+(the same person under two voter registrations): every candidate gets them.
 
 ## Ideas
 
