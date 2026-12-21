@@ -45,7 +45,10 @@ estados** foram rodados **uma única vez**, no fim, como teste:
 São 973 mil candidaturas e 180 mil pares verdadeiros. O brmatch recupera 42%
 dos pares que a comparação exata perde, com quase a mesma precisão. A versão
 0.2 traz uma regra para troca de sobrenome, encontrada com o evolab e aprovada
-num teste separado (outros estados, eleições de 2012 e 2016).
+num teste separado (outros estados, eleições de 2012 e 2016). Numa terceira rodada,
+o evolab rodou sozinho por 60 gerações e achou regras que levam o F1 do teste
+separado (eleições de 2008 e 2012) de 0,987 para 0,992. Elas ainda não estão na
+biblioteca, porque parte delas depende do formato dos dados do TSE.
 Reproduza com `python benchmarks/tse.py --download`. Os dados são públicos,
 mas pessoais, por isso ficam só na sua máquina.
 

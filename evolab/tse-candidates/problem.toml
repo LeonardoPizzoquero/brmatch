@@ -3,3 +3,4 @@ title = "Link the same person across Brazilian elections (real TSE data)"
 summary = "Write resolve(records) -> one cluster label per record, from full name and birth date only. Score = pairwise F1 against the voter registration number. Beat brmatch."
 direction = "maximize"
 timeout_s = 900
+context = ["../../src/brmatch/matching.py", "../../src/brmatch/text.py"]
