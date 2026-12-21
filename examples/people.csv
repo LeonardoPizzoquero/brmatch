@@ -1,0 +1,46 @@
+record_id,entity_id,name,cpf,birth_date,phone,email,street,number,complement,neighborhood,city,state,cep
+0,8,José Ramos,60647468743,24/12/1975,(81) 92077-6478,,R. Floriano Peixoto,1990,,Morada do Sol,Recife,PE,50896-521
+1,18,Pedro Dias da Costa,434.558.122-28,20/08/1964,(71) 93103-9390,pedro.costa@yahoo.com.br,Travessa São João,3137,Fundos,Morada do Sol,Salvador,BA,41003-469
+2,8,JOSE RAMOS,606.474.687-43,1975-12-24,,,R. Floriano Peixoto,1990,,Morada do Sol,Recife,PE,50896521
+3,17,"Ribeiro, Paulo Rodrigues",831.727.889-11,2002-06-07,+55 31 942587010,paulo.ribeiro7@yahoo.com.br,Avenida Bahia,1742,,Jardim das Flores,Belo Horizonte,MG,30368-861
+4,11,Luiz Oliveira da Silva,87401640040,04/09/2001,,,Avenida Santos Dumont,2940,Casa 2,Parque Industrial,Brasília,DF,70853949
+5,11,LUIZ DE OLIVEIRA SILVA,874.016.400-40,04/09/2001,+55 61 944769200,luiz.silva34@hotmail.com,Avenida Tiradentes,1435,,Jardim Europa,Salvador,BA,40481-863
+6,10,Amanda A. Alves da Silva,,14/02/1959,+55 48 982097999,,Rua Santos Dumont,3331,Casa 2,Jardim das Flores,Fortaleza,CE,60689-039
+7,3,Marcelo João Dias,269.166.978-57,23/03/1944,(31) 93374-4231,marcelo.dias20@uol.com.br,Alameda dos Andradas,2022,,Vila Nova,Belo Horizonte,MG,31584-990
+8,2,Raimundo Gomes Silva,30564139580,03/02/1969,(21) 92853-8251,,R. Paraná,5,Casa 2,Vila Esperança,Rio de Janeiro,RJ,21733-285
+9,12,Luciana Fernanda da Silva,505.331.586-80,08/06/1951,(61) 98330-3777,luciana.silva@bol.com.br,Avenida Doutor João Pessoa,2264,,Boa Vista,Brasília,DF,71802-656
+10,2,Raimundo Gomes da Silva,305.641.395-80,03/02/1969,(21) 92853-8251,raimundo.silva8@bol.com.br,Alameda Princesa Isabel,2282,Fundos,Jardim das Flores,Rio de Janeiro,RJ,22871-480
+11,5,Rosângela de Freitas,824.896.383-78,10/03/1999,(11) 99569-0391,rosangela.freitas@outlook.com,Rua Bahia,2182,,Boa Vista,São Paulo,SP,02077-025
+12,0,José Antônio de Araújo Dias,86379402391,,(11) 94566-7651,jose.dias90@outlook.com,Al. Santos Dumont,953,,,São Paulo,SP,05708-064
+13,0,JSOE ANTONIO ARAUJO DIAS,,1957-11-02,+55 11 945667651,jose.dias90@outlook.com,Travessa Doutor João Pessoa,2775,,,Belém,PA,66415-922
+14,10,Amanda Antônia Alves da Silva,513.542.784-88,14/02/1959,(48) 98209-7999,amanda.silva17@bol.com.br,Rua Doutor João Pessoa,410,Casa 2,Vila Nova,Florianópolis,SC,88070-468
+15,15,Guilherme dos Santos Batista,648.236.629-54,30/09/1967,(31) 97638-4014,guilherme.batista42@outlook.com,Travessa Tiradentes,2949,Fundos,Liberdade,Belo Horizonte,MG,31063-512
+16,2,Raimundo Gomes da Silva,,03/02/1969,,raimundo.silva8@bol.com.br,Alameda Princesa Isabel,2282,Fundos,,Rio de Janeiro,RJ,22871-480
+17,1,Antônio J. Marques Cardoso,34131647591,01/04/1957,,antonio.cardoso6@outlook.com,R. da Independência,1201,,Jardim Europa,Curitiba,PR,82421-590
+18,5,Rosângela de Freias,824.896.383-78,10/03/1999,(11) 99569-0391,rosangela.freitas@outlook.com,R. Bahia,2182,,Boa Vista,São Paulo,SP,02077-025
+19,17,Paulo Rodrigues Ribeiro,831.727.889-11,07/06/2002,(31) 94258-7010,paulo.ribeiro7@yahoo.com.br,Avenida Bahia,1742,,Jardim das Flores,Belo Horizonte,MG,30368-861
+20,16,Antônio Ricardo Martins,,1986-03-30,(31) 93286-2209,antonio.martins80@yahoo.com.br,Avenida Brasil,3404,Casa 2,Santo Antônio,São Paulo,SP,01769-349
+21,12,Luciana Fernanda da Silva,,08/06/1951,(61) 98330-3777,luciana.silva@bol.com.br,Av. Dr. João Pessoa,2264,,Boa Vista,Brasília,DF,71802-656
+22,14,Ana Luana Fernandes Souza,56981693496,22/09/1949,(62) 90595-7459,ana.souza45@bol.com.br,Travessa Getúlio Vargas,2379,,Vila Mariana,Goiânia,GO,74040115
+23,4,Júlia Gomes,489.325.288-70,11/01/1956,(81) 90007-6758,julia.gomes14@uol.com.br,Rua Barão do Rio Branco,14,,Vila Mariana,Recife,PE,52099-610
+24,7,Paulo Marques,513.338.726-15,09/06/1945,(11) 92462-7347,paulo.marques@outlook.com,Alameda Barão do Rio Branco,2987,Apto 1204,Jardim América,São Paulo,SP,01825-588
+25,14,Ana Luana Fernandes de Souza,569.816.934-96,22/09/1949,(62) 90595-7459,ana.souza45@bol.com.br,Travessa Getúlio Vargas,2379,,Vila Mariana,Goiânia,GO,74040-115
+26,1,Antonio J. Marques Carodso,341.316.475-91,01/04/1957,(41) 92183-1063,,Travessa Bahia,2011,Fundos,Santa Maria,São Paulo,SP,01102-889
+27,16,Antônio Ricardo Martins,513.433.200-20,30/03/1986,(31) 93286-2209,antonio.martins80@yahoo.com.br,Avenida Getúlio Vargas,2699,Fundos,Vila Nova,Belo Horizonte,MG,30595-143
+28,0,José Antônio de Araújo Dias,863.794.026-91,02/11/1957,(11) 94566-7651,jose.dias90@outlook.com,Alameda Santos Dumont,953,,Centro,São Paulo,SP,05708-064
+29,0,José Antônio de Araújo Dias,86379402691,02/11/1957,(11) 94566-7651,jose.dias90@outlook.com,Al. Santos Dumont,953,,Centro,São Paulo,SP,05708-064
+30,13,Sebastião da Silva Machado,607.337.543-33,13/04/1954,(41) 92992-0292,sebastiao.machado14@gmail.com,Travessa Santa Catarina,3321,Fundos,Jardim das Flores,Curitiba,PR,81119-064
+31,6,Francisco Alves,051.834.738-97,15/07/1960,(11) 91775-8595,francisco.alves@bol.com.br,Rua Dom Pedro II,30,Casa 2,Vila Nova,São Paulo,SP,01493-868
+32,8,José Ramos,606.474.687-43,24/12/1975,(81) 92077-6478,jose.ramos22@hotmail.com,Rua Floriano Peixoto,1990,,Morada do Sol,Recife,PE,50896-521
+33,9,Marcos Leandro Lima da Silva,939.909.169-47,06/02/1961,(62) 97586-3473,marcos.silva@uol.com.br,Avenida XV de Novembro,2438,,Vila Nova,Goiânia,GO,74708-011
+34,11,Luiz de Oliveira da Silva,874.016.400-40,04/09/2001,(61) 94476-9200,,Avenida Santos Dumont,2940,Casa 2,Parque Industrial,Brasília,DF,70853949
+35,18,PEDRO DIAS DA COSTA,43455812228,20/08/1964,+55 71 931039390,pedro.costa@yahoo.com.br,Tv. São João,3137,Fundos,,Salvador,BA,41003469
+36,14,Ana L. Fernandes Souza,,22/09/1949,,,Tv. Getúlio Vargas,2379,,Vila Mariana,Goiânia,GO,74040-115
+37,2,RAIMUNDO GOMES SILVA,,1969-02-03,(21) 2853-8251,raimundo.silva8@bol.com.br,Al. Princesa Isabel,2282,Fundos,Jardim das Flores,Rio de Janeiro,RJ,22871-480
+38,16,Antônio Ricardo Martins,51343320020,30/03/1986,(31) 93286-2209,,Avenida Getúlio Vargas,2699,Fundos,Vila Nova,Belo Horizonte,MG,30595143
+39,1,Antônio José Marques Cardoso,341.316.475-91,01/04/1957,(41) 92183-1063,antonio.cardoso6@outlook.com,Rua da Independência,1201,,Jardim Europa,Curitiba,PR,82421-590
+40,19,José Marcelo Ferreira,889.373.467-29,27/12/1974,(31) 90389-5645,jose.ferreira54@yahoo.com.br,Rua das Flores,1441,Apto 2804,Liberdade,Belo Horizonte,MG,31580-151
+41,18,Pedro Dias da Costa,,20/08/1964,,pedro.costa@yahoo.com.br,Travessa São João,3137,Fundos,Morada do Sol,Salvador,BA,41003-469
+42,11,Luiz de Oliveira da Silva,874.016.400-40,04/09/2001,(61) 94476-9200,luiz.silva34@hotmail.com,Avenida Santos Dumont,2940,Casa 2,Parque Industrial,Brasília,DF,70853-949
+43,12,LUCIANA FERNANDA DA SILVA,50533158680,1951-06-08,+55 61 983303777,luciana.silva@bol.com.br,Av. Dr. João Pessoa,2264,,Boa Vista,Brasília,DF,71802-656
+44,18,Pedro Dias da Costa,,20/08/1964,,pedro.costa@yahoo.com.br,Tv. São João,3137,Fundos,Morada do Sol,Salvador,BA,41003469

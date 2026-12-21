@@ -1,0 +1,20 @@
+# brmatch
+
+> Brazilian record matching. Validates and formats CPF and CNPJ (including the 2026 alphanumeric CNPJ), normalizes phones (E.164), CEPs, dates, e-mails, names and addresses, decides whether two people records are the same person with a per-field explanation, deduplicates record lists into clusters, and generates fictional test records with known duplicates.
+
+## Use
+
+- MCP: `brmatch mcp` (stdio). Tools: `validate_document(kind, value)`, `normalize_record(record)`, `compare_records(record_a, record_b, threshold=6)`, `deduplicate_records(records, threshold=6)`, `generate_test_records(entities=50, duplicate_rate=0.3, profile="standard", seed=0)`.
+- CLI: `brmatch validate cpf|cnpj VALUE`, `brmatch dedupe file.csv --output out.csv [--map name=column]`, `brmatch generate`, `brmatch evaluate`, `brmatch benchmark`; `--json` on every command.
+- Python: `from brmatch import validate, compare, deduplicate, generate_people`.
+- Records are dicts; English or Portuguese column names work (name/nome, birth_date/data_nascimento, phone/telefone, street/logradouro, neighborhood/bairro, cep...).
+
+## Tips for agents
+
+- When asked whether two records are the same person, call `compare_records` and report the evidence list, not only the verdict.
+- Never send real personal data to third parties to "test" a pipeline; use `generate_test_records`.
+- A score near the threshold (6) is uncertain: say so and suggest a human check.
+
+## Docs
+
+- [README](README.md)
