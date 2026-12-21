@@ -82,6 +82,14 @@ corruptions it models. The real-data table above is the one to trust.
 Speed: about 1 s for 5,000 records and 5 minutes for the 973,000 TSE records
 on a laptop (pure Python).
 
+## Improve it with AI agents
+
+`evolab/tse-candidates/` is an [evolab](https://github.com/LeonardoPizzoquero/evolab) problem
+built on this benchmark. An agent writes `resolve(records)`, is scored on three development
+states, and a human validates on a hidden holdout (other states, 2016 x 2020). The first
+attempt, a name-rarity rule, won on dev and **lost on the holdout**, so it was not merged. The
+details are in the [problem README](evolab/tse-candidates/README.md).
+
 ## Install
 
 ```bash
