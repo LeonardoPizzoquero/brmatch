@@ -1,9 +1,10 @@
 """Build the dev and holdout instances from TSE open data.
 
 dev:     SE, AL, PB with elections 2020 and 2024; ES, SC, PI, RN, MS with 2016 and 2020;
-         BA, CE, GO, MT, TO with 2012 and 2016 (the last two groups were the holdouts of
-         rounds 1 and 2: once a holdout is used for a decision, it becomes dev data)
-holdout: PE, PA, MA, PR, RS, elections 2008 and 2012 (never used to develop brmatch)
+         BA, CE, GO, MT, TO with 2012 and 2016; PE, PA, MA, PR, RS with 2008 and 2012
+         (the last three groups were the holdouts of rounds 1 to 3: once a holdout is used
+         for a decision, it becomes dev data)
+holdout: MG, RJ, AM, RO, AC, elections 2004 and 2008 (never used to develop brmatch)
 
 Records hold only the full name and the birth date. The ground truth (voter
 registration number, turned into opaque person ids) is written to a separate
@@ -30,9 +31,10 @@ SPLITS: dict[str, list[tuple[tuple[str, ...], tuple[int, int]]]] = {
         (("SE", "AL", "PB"), (2020, 2024)),
         (("ES", "SC", "PI", "RN", "MS"), (2016, 2020)),
         (("BA", "CE", "GO", "MT", "TO"), (2012, 2016)),
+        (("PE", "PA", "MA", "PR", "RS"), (2008, 2012)),
     ],
     "holdout": [
-        (("PE", "PA", "MA", "PR", "RS"), (2008, 2012)),
+        (("MG", "RJ", "AM", "RO", "AC"), (2004, 2008)),
     ],
 }
 TITLE_LENGTH = 12
@@ -52,13 +54,16 @@ def _load(raw_dir: Path, state: str, years: tuple[int, ...]) -> tuple[list[dict[
     for year in years:
         with zipfile.ZipFile(_archive(raw_dir, year)) as archive:
             raw = archive.read(f"consulta_cand_{year}_{state}.csv").decode("latin-1")
-        seen: set[str] = set()
+        seen: set[tuple[str, str]] = set()
         for row in csv.DictReader(io.StringIO(raw), delimiter=";"):
-            if row["SQ_CANDIDATO"] in seen:  # second-round rows repeat the same candidacy
+            # Second-round rows repeat a candidacy. SQ_CANDIDATO alone is not enough: up to
+            # 2004 it restarts in every municipality, so pair it with the voter registration.
+            candidacy = (row["SQ_CANDIDATO"], row["NR_TITULO_ELEITORAL_CANDIDATO"])
+            if candidacy in seen:
                 continue
             if len(row["NR_TITULO_ELEITORAL_CANDIDATO"]) != TITLE_LENGTH:
                 continue  # no ground truth for this row
-            seen.add(row["SQ_CANDIDATO"])
+            seen.add(candidacy)
             records.append({"name": row["NM_CANDIDATO"], "birth_date": row["DT_NASCIMENTO"]})
             titles.append(row["NR_TITULO_ELEITORAL_CANDIDATO"])
     ids: dict[str, int] = {}

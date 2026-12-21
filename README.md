@@ -95,8 +95,10 @@ first attempt, a name-rarity rule, won on dev and **lost on the holdout**, so it
 The second, a given-names rule for surname changes, **won on a fresh holdout** (2012 x 2016)
 and is part of brmatch 0.2. The third round ran **autonomously** (`evolab evolve`, 60
 generations): its best candidate raised the holdout F1 from 0.987 to **0.992** (2008 x 2012),
-recovering 458 pairs for 70 new wrong links. Its rules lean on the shape of TSE data, so they
-are not in the library yet. The details are in the [problem README](evolab/tse-candidates/README.md).
+recovering 458 pairs for 70 new wrong links. A fourth, precision-focused round
+(`evolab evolve --focus`) won again on a fresh 2004 x 2008 holdout, cutting 87 wrong links. On the
+2020 x 2024 table above the two rounds add less (F1 0.9739 to 0.9756). Their rules lean on the
+shape of TSE data, so they are not in the library yet. The details are in the [problem README](evolab/tse-candidates/README.md).
 
 ## Install
 
