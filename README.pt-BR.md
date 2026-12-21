@@ -1,5 +1,7 @@
 # brmatch
 
+[![PyPI](https://img.shields.io/pypi/v/brmatch)](https://pypi.org/project/brmatch/)
+
 **Encontre a mesma pessoa em cadastros brasileiros bagunçados, e entenda por quê.**
 
 [English](README.md)
@@ -65,7 +67,7 @@ juntos, a tabela acima, com dados reais, é a que vale.
 ## Instalação e uso
 
 ```bash
-pip install "brmatch[mcp] @ git+https://github.com/LeonardoPizzoquero/brmatch"
+pip install "brmatch[mcp]"   # ou só: pip install brmatch
 
 brmatch validate cpf 529.982.247-25
 brmatch dedupe clientes.csv --output clientes_deduplicados.csv
