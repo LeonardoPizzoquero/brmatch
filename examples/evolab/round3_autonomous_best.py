@@ -1,4 +1,5 @@
-"""ACCEPTED on the round 3 holdout, NOT yet in the library. Written by `evolab evolve`.
+"""ACCEPTED on the round 3 holdout. Rewritten into the library as `brmatch.batch` in 0.3 (round 5).
+Written by `evolab evolve`.
 
 Candidate #62 of an autonomous run: 60 generations, Claude Sonnet as the mutator,
 3 in parallel, about 90 minutes. No human edited the rules.

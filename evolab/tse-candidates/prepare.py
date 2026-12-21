@@ -1,10 +1,11 @@
 """Build the dev and holdout instances from TSE open data.
 
-dev:     SE, AL, PB with elections 2020 and 2024; ES, SC, PI, RN, MS with 2016 and 2020;
-         BA, CE, GO, MT, TO with 2012 and 2016; PE, PA, MA, PR, RS with 2008 and 2012
-         (the last three groups were the holdouts of rounds 1 to 3: once a holdout is used
-         for a decision, it becomes dev data)
-holdout: MG, RJ, AM, RO, AC, elections 2004 and 2008 (never used to develop brmatch)
+dev:     municipal elections: SE, AL, PB with 2020 and 2024; ES, SC, PI, RN, MS with 2016 and
+         2020; BA, CE, GO, MT, TO with 2012 and 2016; PE, PA, MA, PR, RS with 2008 and 2012;
+         MG, RJ, AM, RO, AC with 2004 and 2008 (the last four groups were the holdouts of
+         rounds 1 to 4: once a holdout is used for a decision, it becomes dev data)
+holdout: general elections (state and federal offices) of 2018 and 2022, all 27 units of the
+         federation (never used to develop brmatch)
 
 Records hold only the full name and the birth date. The ground truth (voter
 registration number, turned into opaque person ids) is written to a separate
@@ -24,6 +25,10 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+FEDERATION_UNITS = (
+    "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA",
+    "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO",
+)  # fmt: skip
 URL = "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_{year}.zip"
 # split -> [(states, (first election, second election)), ...]
 SPLITS: dict[str, list[tuple[tuple[str, ...], tuple[int, int]]]] = {
@@ -32,9 +37,10 @@ SPLITS: dict[str, list[tuple[tuple[str, ...], tuple[int, int]]]] = {
         (("ES", "SC", "PI", "RN", "MS"), (2016, 2020)),
         (("BA", "CE", "GO", "MT", "TO"), (2012, 2016)),
         (("PE", "PA", "MA", "PR", "RS"), (2008, 2012)),
+        (("MG", "RJ", "AM", "RO", "AC"), (2004, 2008)),
     ],
     "holdout": [
-        (("MG", "RJ", "AM", "RO", "AC"), (2004, 2008)),
+        (FEDERATION_UNITS, (2018, 2022)),
     ],
 }
 TITLE_LENGTH = 12

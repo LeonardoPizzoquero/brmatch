@@ -40,7 +40,8 @@ estados** foram rodados **uma única vez**, no fim, como teste:
 | nome exato | 0,671 | 0,928 | 0,779 |
 | nome + data exatos | 1,000 | 0,916 | 0,956 |
 | brmatch 0.1 | 0,998 | 0,950 | 0,973 |
-| **brmatch 0.2** | 0,998 | 0,951 | **0,974** |
+| brmatch 0.2 | 0,998 | 0,951 | 0,974 |
+| **brmatch 0.3** | 0,996 | 0,955 | **0,975** |
 
 São 973 mil candidaturas e 180 mil pares verdadeiros. O brmatch recupera 42%
 dos pares que a comparação exata perde, com quase a mesma precisão. A versão
@@ -49,8 +50,11 @@ num teste separado (outros estados, eleições de 2012 e 2016). Numa terceira ro
 o evolab rodou sozinho por 60 gerações e achou regras que levam o F1 do teste
 separado (eleições de 2008 e 2012) de 0,987 para 0,992. Elas ainda não estão na
 biblioteca, porque parte delas depende do formato dos dados do TSE. Uma quarta rodada, focada
-em precisão, venceu de novo num teste separado novo (2004 e 2008). Na tabela de 2020 × 2024 o
-ganho das duas rodadas é menor: o F1 vai de 0,9739 para 0,9756.
+em precisão, venceu de novo num teste separado novo (2004 e 2008). Na versão 0.3, essas regras
+foram reescritas para contar pessoas em vez de registros, para valer também num cadastro em que
+alguém aparece várias vezes. Elas foram aprovadas num teste separado inédito, as eleições gerais
+de 2018 e 2022, e cada ligação agora diz qual regra a fez e por quê. Na tabela de 2020 × 2024 o
+F1 vai de 0,9739 para 0,9751.
 Reproduza com `python benchmarks/tse.py --download`. Os dados são públicos,
 mas pessoais, por isso ficam só na sua máquina.
 

@@ -1,4 +1,5 @@
-"""ACCEPTED on the round 4 holdout, NOT yet in the library. Written by `evolab evolve`.
+"""ACCEPTED on the round 4 holdout. Rewritten into the library as `brmatch.batch` in 0.3 (round 5).
+Written by `evolab evolve`.
 
 Candidate #15 of a precision-focused autonomous run (`--focus`): 60 generations, Claude
 Sonnet as the mutator, starting from the round 3 winner. No human edited the rules.
@@ -14,7 +15,7 @@ Holdout (MG, RJ, AM, RO, AC 2004x2008, never used before): F1 0.98413 vs 0.98313
 0.97703; 87 fewer wrong links than round 3 for 19 more missed pairs.
 Three elections (same states, 2004-2008-2012, a diagnostic): F1 0.98618 vs 0.98628 and 0.98219.
 
-The round 3 caveat still applies: the group-size rules assume the shape of TSE data.
+The group-size rules here assume the shape of TSE data; `brmatch.batch` counts people instead.
 """
 
 from collections import defaultdict

@@ -35,12 +35,14 @@ both get the same label. The feedback breaks errors down by state and by kind
 
 ## Splits
 
-- **dev** (scored here): 18 states, about 560,000 records. SE, AL and PB with elections 2020 and
-  2024; ES, SC, PI, RN and MS with 2016 and 2020; BA, CE, GO, MT and TO with 2012 and 2016; PE, PA,
-  MA, PR and RS with 2008 and 2012. The last three groups were the holdouts of rounds 1 to 3: once
-  a holdout is used for a decision, it becomes development data.
-- **holdout** (hidden; a human runs `evolab validate`): MG, RJ, AM, RO and AC, elections
-  **2004 and 2008**. Other states and another pair of elections, never used to develop brmatch.
+- **dev** (scored here): 23 states, about 737,000 records, municipal elections. SE, AL and PB
+  with 2020 and 2024; ES, SC, PI, RN and MS with 2016 and 2020; BA, CE, GO, MT and TO with 2012
+  and 2016; PE, PA, MA, PR and RS with 2008 and 2012; MG, RJ, AM, RO and AC with 2004 and 2008.
+  The last four groups were the holdouts of rounds 1 to 4: once a holdout is used for a
+  decision, it becomes development data.
+- **holdout** (hidden; a human runs `evolab validate`): the **general elections** (state and
+  federal offices) of **2018 and 2022**, all 27 units, about 58,000 records. It was used once,
+  in round 5, to accept brmatch 0.3; the next round needs a new one (for example 2014 x 2018).
 
 `evolab evolve` shows the agent `matching.py` and `text.py` (declared as `context` in
 `problem.toml`), so it can build on brmatch's internals.
@@ -57,7 +59,7 @@ EVOLAB_PROBLEMS=path/to/brmatch/evolab evolab submit tse-candidates my_resolver.
 
 ## Results so far
 
-Four rounds, each with its own holdout. A holdout used for a decision becomes dev data.
+Five rounds, each with its own holdout. A holdout used for a decision becomes dev data.
 
 **Round 1** (dev: SE, AL, PB 2020×2024; holdout: ES, SC, PI, RN, MS 2016×2020)
 
@@ -146,6 +148,47 @@ too few to change any earlier conclusion.
 
 The 170 "wrong: same name, same birth" pairs on this holdout are probably ground-truth noise
 (the same person under two voter registrations): every candidate gets them.
+
+**Round 5: the evolved rules enter the library** (dev: the 23 states above; holdout: general
+elections 2018×2022)
+
+The round 3 and 4 rules were rewritten by hand as `brmatch.batch`, with one change of
+substance: "a name that appears exactly twice" became "a name shared by exactly two **people**",
+counting clusters instead of records. In two-election TSE data the two are the same thing; in a
+customer database where someone appears ten times they are not. Every rule now emits a readable
+`Evidence`, and `deduplicate(records, batch_rules=False)` turns them off.
+
+Development, on dev data only: the first port scored 0.99141. The weakest rule (identical name,
+birth date agreeing in a single part) had 198 right and 99 wrong links; requiring a rare name for
+it in every case (the bound round 4 already used for 3-word names) gave 0.99161 and was kept.
+Dropping the "rare name, nearby birth year" variant (47 right, 25 wrong) gave 0.99155, so it stayed.
+
+Decision rule fixed before the holdout run: release brmatch 0.3 if its holdout F1 is strictly
+higher than brmatch 0.2's; guards on development data: the synthetic benchmark does not drop,
+and the four-election set below is not worse than 0.2.
+
+| method | dev F1 (23 states) | four elections | three elections | **holdout F1** | missed / wrong (holdout) |
+|---|---|---|---|---|---|
+| brmatch 0.2 | 0.98723 | 0.99250 | 0.98219 | 0.99687 | 40 / 3 |
+| round 4 #15 (reference) | **0.99206** | 0.99437 | 0.98618 | **0.99840** | 13 / 9 |
+| **brmatch 0.3** | 0.99161 | **0.99624** | **0.98821** | 0.99797 | 11 / 17 |
+
+- *four elections*: SE, AL, PB with 2012, 2016, 2020 and 2024, where one person can appear four
+  times; *three elections*: MG, RJ, AM, RO, AC with 2004, 2008 and 2012. Both are development data.
+- **Verdict: accepted.** On the holdout brmatch 0.3 recovers 29 of the 40 pairs 0.2 missed, for 14
+  more wrong links. The general elections are much cleaner than the municipal ones (0.2 already
+  scores 0.997), so the holdout is small evidence: 6,882 true pairs.
+- The round 4 candidate stays slightly ahead on two-election data (dev and holdout), as expected:
+  it uses the "appears exactly twice" shape. Where that shape breaks (three and four elections),
+  the library version is ahead, which is the point of the rewrite.
+- The synthetic benchmark did not move (0.997 / 0.979).
+- *Harness bug found in this round*: the measuring script ran Python with `-I`, which ignores
+  `PYTHONPATH`, so the first holdout run scored the new library three times and showed a tie.
+  The two references were re-run against a frozen copy of 0.2; the brmatch 0.3 number did not
+  change and no rule was touched in between.
+- *Published benchmark* (2020×2024, 23 states, not used for the decision): brmatch 0.3 F1
+  0.9751 (8,045 missed / 728 wrong), against 0.9739 (8,797 / 371) for 0.2 and 0.9756 (8,051 / 564)
+  for the round 4 candidate. Same recall as the evolved rules, a little less precision.
 
 ## Ideas
 

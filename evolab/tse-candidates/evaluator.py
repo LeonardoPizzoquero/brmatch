@@ -26,7 +26,7 @@ WORKER_TIMEOUT_S = 840
 ALLOWED_IMPORTS = {
     "collections", "itertools", "heapq", "math", "bisect", "functools", "operator", "re",
     "unicodedata", "typing", "dataclasses", "array", "string", "difflib", "__future__",
-    "brmatch.text", "brmatch.documents", "brmatch.matching", "brmatch.evaluation",
+    "brmatch.text", "brmatch.documents", "brmatch.matching", "brmatch.batch", "brmatch.evaluation",
 }  # fmt: skip
 BANNED_NAMES = {
     "open", "exec", "eval", "compile", "__import__", "globals", "locals", "vars", "__builtins__",
