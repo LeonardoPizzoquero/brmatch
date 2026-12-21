@@ -53,7 +53,8 @@ public but personal, so it stays on your machine).
 | brmatch 0.1 | 0.998 | 0.950 | 0.973 | 9,075 | 311 |
 | brmatch 0.2 | 0.998 | 0.951 | 0.974 | 8,797 | 371 |
 | brmatch 0.3 | 0.996 | 0.955 | 0.975 | 8,045 | 728 |
-| **brmatch 0.4** | 0.996 | 0.956 | **0.975** | 7,999 | 759 |
+| brmatch 0.4 | 0.996 | 0.956 | 0.975 | 7,999 | 759 |
+| **brmatch 0.5** | 0.995 | 0.956 | **0.975** | 7,912 | 800 |
 
 brmatch 0.2 adds the surname-change rule found with evolab (see below). It was accepted on a
 different holdout (other states, 2012 x 2016) and only re-measured here, not tuned. brmatch 0.3
@@ -62,6 +63,8 @@ they were accepted on another holdout (general elections 2018 x 2022) and only r
 They recover 752 more pairs for 357 more wrong ones. brmatch 0.4 adds the date-slip rules of round
 6 (close names whose birth dates differ by one typing slip); on this table they barely move the
 score (46 more pairs, 31 more wrong ones), and their real test was a fresh holdout (see below).
+brmatch 0.5 replaces them with one model of chance coincidences, again with little effect on this
+table (87 more pairs, 41 more wrong ones) and a clearer gain on fresh holdouts.
 
 On the development states brmatch 0.1 reached F1 0.9945 (vs 0.977 for exact name +
 birth date). The drop to 0.973 on the test states is the honest generalization
@@ -112,7 +115,9 @@ shape of TSE data (a name that appears exactly twice), so round 5 rewrote them b
 original. Round 6 compared Opus and Sonnet as the mutating agent (a tie in quality); round 7
 rewrote their date-slip rules in `brmatch.batch` and accepted them on election pairs never used
 before (municipal 2000 x 2004 in SP, AP and RR, general 2002 x 2006): F1 0.98266 to 0.98300,
-brmatch 0.4. The details are in the [problem README](evolab/tse-candidates/README.md).
+brmatch 0.4. In round 8, Claude Opus 5.6 found a single model that explains those rules: how many other
+people would match this well by chance. Its core is `brmatch.coincidence` in brmatch 0.5, accepted on
+five states never used before (F1 0.97489 to 0.97620). The details are in the [problem README](evolab/tse-candidates/README.md).
 
 ## Install
 

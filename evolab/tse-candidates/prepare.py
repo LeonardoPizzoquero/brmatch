@@ -4,10 +4,11 @@ dev:     municipal elections: SE, AL, PB with 2020 and 2024; ES, SC, PI, RN, MS 
          2020; BA, CE, GO, MT, TO with 2012 and 2016; PE, PA, MA, PR, RS with 2008 and 2012;
          MG, RJ, AM, RO, AC with 2004 and 2008; general elections (state and federal offices)
          of 2018 and 2022, of 2010 and 2014 and of 2002 and 2006, all 27 units; SP, AP, RR with
-         2000 and 2004 (these groups were the holdouts of rounds 1 to 7: once a holdout is used
-         for a decision, it becomes dev data)
-holdout: municipal elections of 2000 and 2004 in RS, PE, GO, MT and PB (never used before; the
-         other 18 states of that pair stay unused, for later rounds)
+         2000 and 2004; RS, PE, GO, MT, PB and BA, PR, CE, SC, PA with 2000 and 2004 (these groups
+         were the holdouts of rounds 1 to 9: once a holdout is used for a decision, it becomes dev
+         data)
+holdout: municipal elections of 2000 and 2004 in MG, RJ, MA, ES and AM (never used yet; the other 8
+         states of that pair stay unused, for later rounds)
 
 Records hold only the full name and the birth date. The ground truth (voter
 registration number, turned into opaque person ids) is written to a separate
@@ -44,9 +45,11 @@ SPLITS: dict[str, list[tuple[tuple[str, ...], tuple[int, int]]]] = {
         (FEDERATION_UNITS, (2010, 2014)),
         (("SP", "AP", "RR"), (2000, 2004)),
         (FEDERATION_UNITS, (2002, 2006)),
+        (("RS", "PE", "GO", "MT", "PB"), (2000, 2004)),
+        (("BA", "PR", "CE", "SC", "PA"), (2000, 2004)),
     ],
     "holdout": [
-        (("RS", "PE", "GO", "MT", "PB"), (2000, 2004)),
+        (("MG", "RJ", "MA", "ES", "AM"), (2000, 2004)),
     ],
 }
 TITLE_LENGTH = 12

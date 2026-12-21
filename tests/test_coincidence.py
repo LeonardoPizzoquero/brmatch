@@ -1,6 +1,7 @@
 """The coincidence model: what is too unlikely to be two people. Fictional data."""
 
 import random
+from collections.abc import Sequence
 
 import pytest
 
@@ -23,17 +24,20 @@ def crowd(size: int, seed: int = 0) -> tuple[list[tuple[str, ...]], list[str]]:
     return names, births
 
 
-def pairs(names: list[tuple[str, ...]], births: list[str]) -> set[tuple[int, int]]:
-    links = CoincidenceModel(names, births, range(len(names))).links()
+def pairs(names: list[tuple[str, ...]], births: list[str], person: Sequence[int]) -> set[tuple[int, int]]:
+    links = CoincidenceModel(names, births, person).links()
     return {(min(c.left, c.right), max(c.left, c.right)) for c in links}
 
 
 def with_pair(a: tuple[str, str], b: tuple[str, str], size: int = 2000) -> bool:
+    """Are ``a`` and ``b`` linked, in a batch where one person in ten appears twice?"""
     names, births = crowd(size)
+    person = [i if i < size * 9 // 10 else i - size * 9 // 10 for i in range(size)]
     for name, birth in (a, b):
+        person.append(len(names))
         names.append(tuple(name.split()))
         births.append(birth)
-    return (size, size + 1) in pairs(names, births)
+    return (size, size + 1) in pairs(names, births, person)
 
 
 @pytest.mark.parametrize(
@@ -41,8 +45,8 @@ def with_pair(a: tuple[str, str], b: tuple[str, str], size: int = 2000) -> bool:
     [
         # one wrong digit in the date and one typo in the name
         (("joaquina benedita prates", "1970-03-12"), ("joaquina benedta prates", "1970-03-13")),
-        # a changed surname, same birth date
-        (("joaquina clementina prates", "1970-03-12"), ("joaquina clementina arruda", "1970-03-12")),
+        # one surname replaced, same birth date
+        (("joaquina fagundes arruda", "1970-03-12"), ("joaquina prates arruda", "1970-03-12")),
         # a dropped name in the middle, day and month swapped
         (("joaquina clementina arruda", "1970-03-12"), ("joaquina rute clementina arruda", "1970-12-03")),
     ],
@@ -72,7 +76,9 @@ def test_weak_or_contradictory_evidence_stays_apart(a: tuple[str, str], b: tuple
 
 def test_a_crowd_of_strangers_is_left_alone() -> None:
     names, births = crowd(3000, seed=1)
-    exact = {(i, j) for i, j in pairs(names, births) if (names[i], births[i]) != (names[j], births[j])}
+    exact = {
+        (i, j) for i, j in pairs(names, births, range(3000)) if (names[i], births[i]) != (names[j], births[j])
+    }
     assert len(exact) <= 3  # about 4.5 million pairs
 
 

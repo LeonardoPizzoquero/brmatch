@@ -44,7 +44,8 @@ estados** foram rodados **uma única vez**, no fim, como teste:
 | brmatch 0.1 | 0,998 | 0,950 | 0,973 |
 | brmatch 0.2 | 0,998 | 0,951 | 0,974 |
 | brmatch 0.3 | 0,996 | 0,955 | 0,975 |
-| **brmatch 0.4** | 0,996 | 0,956 | **0,975** |
+| brmatch 0.4 | 0,996 | 0,956 | 0,975 |
+| **brmatch 0.5** | 0,995 | 0,956 | **0,975** |
 
 São 973 mil candidaturas e 180 mil pares verdadeiros. O brmatch recupera 42%
 dos pares que a comparação exata perde, com quase a mesma precisão. A versão
@@ -61,7 +62,10 @@ F1 vai de 0,9739 para 0,9751. A versão 0.4 traz as regras da sexta rodada para 
 de digitação e nomes próximos, reescritas da mesma forma e aprovadas em pares de eleições nunca
 usados antes (municipais de 2000 e 2004 em SP, AP e RR, gerais de 2002 e 2006): o F1 do teste
 separado foi de 0,98266 para 0,98300. Na tabela de 2020 × 2024 o ganho é quase nulo (46 pares a
-mais, 31 ligações erradas a mais).
+mais, 31 ligações erradas a mais). A versão 0.5 troca essas regras por um modelo só, encontrado com o
+Claude Opus 5.6: quantas outras pessoas teriam os mesmos dados por coincidência? Em cinco estados
+nunca usados antes, o F1 foi de 0,97489 para 0,97620. Na tabela de 2020 × 2024 o efeito é pequeno (87
+pares a mais, 41 ligações erradas a mais).
 Reproduza com `python benchmarks/tse.py --download`. Os dados são públicos,
 mas pessoais, por isso ficam só na sua máquina.
 
