@@ -1,6 +1,7 @@
 # brmatch
 
 [![ci](https://github.com/LeonardoPizzoquero/brmatch/actions/workflows/ci.yml/badge.svg)](https://github.com/LeonardoPizzoquero/brmatch/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/brmatch)](https://pypi.org/project/brmatch/)
 
 **Find the same person across messy Brazilian records, and explain why.**
 
@@ -110,7 +111,7 @@ original. The details are in the [problem README](evolab/tse-candidates/README.m
 ## Install
 
 ```bash
-pip install "brmatch[mcp] @ git+https://github.com/LeonardoPizzoquero/brmatch"
+pip install "brmatch[mcp]"   # or just: pip install brmatch
 ```
 
 ## CLI
