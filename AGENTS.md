@@ -30,7 +30,8 @@ short path: some DLLs fail to load from long paths.
 | `ruff format --check .` | formatting (run `ruff format .` to fix) |
 | `mypy` | strict type checking of `src/brmatch` |
 | `pytest --cov` | tests (~10 s); fails below 90% coverage |
-| `brmatch benchmark` | quality table; run after any change to matching, text or the generator |
+| `brmatch benchmark` | synthetic quality table; run after any change to matching, text or the generator |
+| `python benchmarks/tse.py --states SE AL PB` | real-data quality on the **development** states (needs `--download` once) |
 
 ## Layout
 
@@ -56,6 +57,11 @@ short path: some DLLs fail to load from long paths.
 - **Benchmark honesty**: the generator and the matcher must not be tuned together in
   the same change. When you add a corruption to the generator, measure first, then
   improve the matcher in a separate change, and report both numbers.
+- **Held-out states are sacred**: tune only on the development states (SE, AL, PB). The other 23
+  states of the 2020-2024 TSE benchmark were used once for the published result; re-running them
+  to pick rules turns them into development data. For a fresh test, use another pair of elections
+  (e.g. 2016-2020) and say so.
+- **TSE data never enters the repository**, not even samples. Report aggregates only.
 - **Library stays stdlib-only.** `mcp` is an optional extra imported lazily by the CLI.
 - **Types:** full annotations; `mypy --strict` must pass.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/)

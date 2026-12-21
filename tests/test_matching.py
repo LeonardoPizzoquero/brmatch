@@ -61,6 +61,25 @@ def test_household_member_is_not_merged() -> None:
     assert not compare(MARIA, sibling).match
 
 
+def test_birth_typo_counts_only_for_identical_names() -> None:
+    a = {"name": "Maria Aparecida da Silva", "birth_date": "12/03/1985"}
+    typo = compare(a, {"name": "MARIA APARECIDA DA SILVA", "birth_date": "12/08/1985"})
+    assert typo.match
+    assert "one digit apart, identical names (typo)" in [e.outcome for e in typo.evidence]
+    homonym = compare(a, {"name": "Maria da Silva", "birth_date": "12/08/1985"})
+    assert not homonym.match
+
+
+def test_precise_blocking_keys_survive_huge_name_blocks() -> None:
+    twins_of_maria = [{"name": "Maria Silva", "birth_date": f"01/01/{1950 + i % 40}"} for i in range(200)]
+    pair = [
+        {"name": "Maria Silva", "birth_date": "07/07/1977"},
+        {"name": "MARIA SILVA", "birth_date": "1977-07-07"},
+    ]
+    result = deduplicate([*twins_of_maria, *pair])
+    assert result.clusters[-1] == result.clusters[-2]
+
+
 @pytest.mark.parametrize(
     ("change", "outcome"),
     [

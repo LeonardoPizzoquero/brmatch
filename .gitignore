@@ -13,3 +13,6 @@ coverage.xml
 htmlcov/
 .mypy_cache/
 .ruff_cache/
+
+# downloaded benchmark data (public but personal: never commit)
+data/
