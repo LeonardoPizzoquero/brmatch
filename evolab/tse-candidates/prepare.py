@@ -1,0 +1,69 @@
+"""Build the dev and holdout instances from TSE open data.
+
+dev:     SE, AL, PB, elections 2020 and 2024 (the brmatch development states)
+holdout: ES, SC, PI, RN, MS, elections 2016 and 2020 (never used to develop brmatch)
+
+Records hold only the full name and the birth date. The ground truth (voter
+registration number, turned into opaque person ids) is written to a separate
+``truth/`` folder that the candidate's process never reads.
+
+The TSE files are public but personal data: they are read from
+``$TSE_DATA_DIR`` (if set) or downloaded into ``data_dir/raw``, and stay local.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import urllib.request
+import zipfile
+from pathlib import Path
+
+URL = "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_{year}.zip"
+SPLITS = {
+    "dev": {"states": ("SE", "AL", "PB"), "years": (2020, 2024)},
+    "holdout": {"states": ("ES", "SC", "PI", "RN", "MS"), "years": (2016, 2020)},
+}
+
+
+def _archive(raw_dir: Path, year: int) -> Path:
+    local = Path(os.environ.get("TSE_DATA_DIR", raw_dir)) / f"consulta_cand_{year}.zip"
+    if not local.exists():
+        local.parent.mkdir(parents=True, exist_ok=True)
+        urllib.request.urlretrieve(URL.format(year=year), local)
+    return local
+
+
+def _load(raw_dir: Path, state: str, years: tuple[int, ...]) -> tuple[list[dict[str, str]], list[str]]:
+    records: list[dict[str, str]] = []
+    titles: list[str] = []
+    for year in years:
+        with zipfile.ZipFile(_archive(raw_dir, year)) as archive:
+            raw = archive.read(f"consulta_cand_{year}_{state}.csv").decode("latin-1")
+        seen: set[str] = set()
+        for row in csv.DictReader(io.StringIO(raw), delimiter=";"):
+            if row["SQ_CANDIDATO"] in seen:  # second-round rows repeat the same candidacy
+                continue
+            seen.add(row["SQ_CANDIDATO"])
+            records.append({"name": row["NM_CANDIDATO"], "birth_date": row["DT_NASCIMENTO"]})
+            titles.append(row["NR_TITULO_ELEITORAL_CANDIDATO"])
+    ids: dict[str, int] = {}
+    truth = [str(ids.setdefault(title, len(ids))) for title in titles]  # opaque person ids
+    return records, truth
+
+
+def prepare(data_dir: Path) -> None:
+    data_dir = Path(data_dir)
+    for split, spec in SPLITS.items():
+        records_dir = data_dir / split
+        truth_dir = data_dir / "truth" / split
+        records_dir.mkdir(parents=True, exist_ok=True)
+        truth_dir.mkdir(parents=True, exist_ok=True)
+        for state in spec["states"]:
+            records, truth = _load(data_dir / "raw", state, spec["years"])
+            (records_dir / f"{state}.json").write_text(
+                json.dumps(records, ensure_ascii=False), encoding="utf-8"
+            )
+            (truth_dir / f"{state}.json").write_text(json.dumps(truth), encoding="utf-8")

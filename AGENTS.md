@@ -45,6 +45,8 @@ short path: some DLLs fail to load from long paths.
 | `src/brmatch/benchmark.py` | benchmark used by the CLI and the README |
 | `src/brmatch/io.py` | CSV with `,`/`;` detection |
 | `src/brmatch/cli.py`, `mcp_server.py` | CLI and MCP tools |
+| `evolab/tse-candidates/` | evolab problem on real TSE data (dev: SE/AL/PB 2020x2024; holdout: ES/SC/PI/RN/MS 2016x2020) |
+| `examples/evolab/` | evolved candidates, including rejected ones with the reason |
 
 ## Conventions
 
@@ -61,6 +63,8 @@ short path: some DLLs fail to load from long paths.
   states of the 2020-2024 TSE benchmark were used once for the published result; re-running them
   to pick rules turns them into development data. For a fresh test, use another pair of elections
   (e.g. 2016-2020) and say so.
+- **A rule enters the library only if it wins on the evolab holdout**, validated once by a human
+  (`evolab validate <id>`). Rejected candidates go to `examples/evolab/` with their numbers.
 - **TSE data never enters the repository**, not even samples. Report aggregates only.
 - **Library stays stdlib-only.** `mcp` is an optional extra imported lazily by the CLI.
 - **Types:** full annotations; `mypy --strict` must pass.
