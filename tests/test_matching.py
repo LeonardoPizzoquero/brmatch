@@ -137,3 +137,11 @@ def test_deduplicate_beats_baselines_on_synthetic_data() -> None:
 def test_cluster_by_key_rejects_unknown_key() -> None:
     with pytest.raises(ValueError, match="unsupported key"):
         cluster_by_key([MARIA], "phone")
+
+
+@pytest.mark.parametrize("name", ["Maria H", "H Silva", "Ana Hh", "H", "", "?", "D'", "Ñ Ç"])
+def test_deduplicate_survives_odd_names(name: str) -> None:
+    """Regression: a first or last name made only of silent h crashed the whole batch."""
+    odd = {"name": name, "birth_date": "01/02/1980"}
+    result = deduplicate([odd, {"name": "Jose Lima", "birth_date": "03/04/1970"}])
+    assert result.clusters[0] != result.clusters[1]

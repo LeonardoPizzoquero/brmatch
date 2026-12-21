@@ -30,6 +30,7 @@ def test_phonetic_keeps_different_names_apart(a: str, b: str) -> None:
 def test_phonetic_edge_cases() -> None:
     assert phonetic("") == ""
     assert phonetic("A") == "a"
+    assert phonetic("H") == phonetic("Hh") == "h"
 
 
 def test_name_tokens_drop_particles_and_suffixes_and_reorder_surname_first() -> None:
