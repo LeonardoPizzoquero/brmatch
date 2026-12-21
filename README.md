@@ -89,11 +89,14 @@ on a laptop (pure Python).
 ## Improve it with AI agents
 
 `evolab/tse-candidates/` is an [evolab](https://github.com/LeonardoPizzoquero/evolab) problem
-built on this benchmark. An agent writes `resolve(records)`, is scored on three development
-states, and a human validates on a hidden holdout made of other states and other elections. The
+built on this benchmark. An agent writes `resolve(records)`, is scored on development states,
+and a human validates on a hidden holdout made of other states and other elections. The
 first attempt, a name-rarity rule, won on dev and **lost on the holdout**, so it was not merged.
 The second, a given-names rule for surname changes, **won on a fresh holdout** (2012 x 2016)
-and is part of brmatch 0.2. The details are in the [problem README](evolab/tse-candidates/README.md).
+and is part of brmatch 0.2. The third round ran **autonomously** (`evolab evolve`, 60
+generations): its best candidate raised the holdout F1 from 0.987 to **0.992** (2008 x 2012),
+recovering 458 pairs for 70 new wrong links. Its rules lean on the shape of TSE data, so they
+are not in the library yet. The details are in the [problem README](evolab/tse-candidates/README.md).
 
 ## Install
 

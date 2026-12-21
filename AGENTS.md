@@ -45,7 +45,7 @@ short path: some DLLs fail to load from long paths.
 | `src/brmatch/benchmark.py` | benchmark used by the CLI and the README |
 | `src/brmatch/io.py` | CSV with `,`/`;` detection |
 | `src/brmatch/cli.py`, `mcp_server.py` | CLI and MCP tools |
-| `evolab/tse-candidates/` | evolab problem on real TSE data (dev: SE/AL/PB 2020x2024; holdout: ES/SC/PI/RN/MS 2016x2020) |
+| `evolab/tse-candidates/` | evolab problem on real TSE data (dev: 13 states over three election pairs; holdout: PE/PA/MA/PR/RS 2008x2012) |
 | `examples/evolab/` | evolved candidates, including rejected ones with the reason |
 
 ## Conventions

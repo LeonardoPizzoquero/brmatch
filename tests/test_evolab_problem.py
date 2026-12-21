@@ -78,3 +78,33 @@ def test_bad_candidates_are_rejected(data_dir: Path, tmp_path: Path, source: str
     result = run(data_dir, tmp_path, source)
     assert not result["valid"]
     assert reason in str(result["feedback"])
+
+
+def test_crash_feedback_withholds_record_data(data_dir: Path, tmp_path: Path) -> None:
+    source = (
+        "def resolve(records):\n"
+        "    raise ValueError('bad record: ' + records[0]['name'] + ' ' + records[0]['birth_date'])\n"
+    )
+    result = run(data_dir, tmp_path, source)
+    assert result["valid"] is False
+    feedback = str(result["feedback"])
+    assert "resolve() crashed" in feedback
+    assert "ValueError: <message withheld" in feedback
+    assert "raise ValueError" in feedback  # the failing line of the candidate's own code is kept
+    first = json.loads(sorted((data_dir / "dev").glob("*.json"))[0].read_text(encoding="utf-8"))[0]
+    assert first["name"] not in feedback
+    assert first["birth_date"] not in feedback
+
+
+def test_redact_traceback_keeps_frames_and_types() -> None:
+    evaluator = load("evaluator")
+    stderr = (
+        "Traceback (most recent call last):\n"
+        '  File "candidate.py", line 3, in resolve\n'
+        "    key = index[name]\n"
+        "KeyError: 'MARIA DA SILVA'\n"
+    )
+    redacted = evaluator.redact_traceback(stderr)
+    assert 'File "candidate.py", line 3' in redacted
+    assert "KeyError: <message withheld" in redacted
+    assert "MARIA" not in redacted

@@ -107,6 +107,21 @@ def _error_categories(records: list[dict[str, str]], labels: list[str], truth: l
     return categories
 
 
+def redact_traceback(stderr: str) -> str:
+    """Keep stack frames and exception types; drop exception messages.
+
+    Messages can quote the records being processed (names, birth dates), and this
+    feedback goes to agents, possibly remote ones.
+    """
+    kept = []
+    for line in stderr.strip().splitlines():
+        if line.startswith((" ", "\t", "Traceback", "During handling", "The above exception")):
+            kept.append(line)
+        else:
+            kept.append(line.split(":", 1)[0] + ": <message withheld: it may quote records>")
+    return "\n".join(kept)
+
+
 def evaluate(candidate: str, data_dir: str, split: str, workdir: str) -> dict[str, Any]:
     source = Path(candidate).read_text(encoding="utf-8")
     rejection = static_check(source)
@@ -124,7 +139,7 @@ def evaluate(candidate: str, data_dir: str, split: str, workdir: str) -> dict[st
     )
     lines = [line for line in proc.stdout.splitlines() if line.startswith("RESULT ")]
     if not lines:
-        return {"valid": False, "feedback": f"resolve() crashed:\n{proc.stderr[-1500:]}"}
+        return {"valid": False, "feedback": f"resolve() crashed:\n{redact_traceback(proc.stderr)[-1500:]}"}
     results = json.loads(lines[-1].removeprefix("RESULT "))
 
     totals = Counter[str]()

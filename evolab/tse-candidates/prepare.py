@@ -1,8 +1,9 @@
 """Build the dev and holdout instances from TSE open data.
 
-dev:     SE, AL, PB with elections 2020 and 2024, plus ES, SC, PI, RN, MS with 2016 and 2020
-         (the second group was the first holdout; once used for a decision it became dev data)
-holdout: BA, CE, GO, MT, TO, elections 2012 and 2016 (never used to develop brmatch)
+dev:     SE, AL, PB with elections 2020 and 2024; ES, SC, PI, RN, MS with 2016 and 2020;
+         BA, CE, GO, MT, TO with 2012 and 2016 (the last two groups were the holdouts of
+         rounds 1 and 2: once a holdout is used for a decision, it becomes dev data)
+holdout: PE, PA, MA, PR, RS, elections 2008 and 2012 (never used to develop brmatch)
 
 Records hold only the full name and the birth date. The ground truth (voter
 registration number, turned into opaque person ids) is written to a separate
@@ -28,9 +29,10 @@ SPLITS: dict[str, list[tuple[tuple[str, ...], tuple[int, int]]]] = {
     "dev": [
         (("SE", "AL", "PB"), (2020, 2024)),
         (("ES", "SC", "PI", "RN", "MS"), (2016, 2020)),
+        (("BA", "CE", "GO", "MT", "TO"), (2012, 2016)),
     ],
     "holdout": [
-        (("BA", "CE", "GO", "MT", "TO"), (2012, 2016)),
+        (("PE", "PA", "MA", "PR", "RS"), (2008, 2012)),
     ],
 }
 TITLE_LENGTH = 12

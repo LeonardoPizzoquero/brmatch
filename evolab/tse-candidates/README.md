@@ -35,11 +35,15 @@ both get the same label. The feedback breaks errors down by state and by kind
 
 ## Splits
 
-- **dev** (scored here): SE, AL and PB with elections 2020 and 2024, plus ES, SC, PI, RN and MS
-  with 2016 and 2020. About 168,000 records. The second group was the first holdout: once it was
-  used to reject a rule, it became development data.
-- **holdout** (hidden; a human runs `evolab validate`): BA, CE, GO, MT and TO, elections
-  **2012 and 2016**. These are other states and another pair of elections, never used to develop brmatch.
+- **dev** (scored here): 13 states, about 350,000 records. SE, AL and PB with elections 2020 and
+  2024; ES, SC, PI, RN and MS with 2016 and 2020; BA, CE, GO, MT and TO with 2012 and 2016. The last
+  two groups were the holdouts of rounds 1 and 2: once a holdout is used for a decision, it becomes
+  development data.
+- **holdout** (hidden; a human runs `evolab validate`): PE, PA, MA, PR and RS, elections
+  **2008 and 2012**. Other states and another pair of elections, never used to develop brmatch.
+
+`evolab evolve` shows the agent `matching.py` and `text.py` (declared as `context` in
+`problem.toml`), so it can build on brmatch's internals.
 
 ## Setup
 
@@ -53,7 +57,7 @@ EVOLAB_PROBLEMS=path/to/brmatch/evolab evolab submit tse-candidates my_resolver.
 
 ## Results so far
 
-Two rounds, each with its own holdout. A holdout used for a decision becomes dev data.
+Three rounds, each with its own holdout. A holdout used for a decision becomes dev data.
 
 **Round 1** (dev: SE, AL, PB 2020×2024; holdout: ES, SC, PI, RN, MS 2016×2020)
 
@@ -81,10 +85,35 @@ The bound is a round number picked on dev, before the holdout was run.
 
 `baseline.py` now runs brmatch 0.2, which includes this rule.
 
+**Round 3: autonomous** (dev: the 13 states above; holdout: PE, PA, MA, PR, RS 2008×2012)
+
+The first run of `evolab evolve`: 60 generations with Claude Sonnet as the mutator, 3 in
+parallel, about 90 minutes, no human edits. 60 of 60 candidates were valid and 16 were new
+bests. The rule fixed before looking at the holdout was to validate only the best dev candidate.
+
+| candidate | dev F1 | holdout F1 | missed / wrong pairs (holdout) | verdict |
+|---|---|---|---|---|
+| brmatch 0.2 `deduplicate` | 0.99267 | 0.98703 | 834 / 138 | |
+| [#62, autonomous](../../examples/evolab/round3_autonomous_best.py) | **0.99585** | **0.99226** | 376 / 208 | **accepted on holdout**, not yet in the library |
+
+It attacks the largest error group of round 2, "same name, birth differs", with rules that use
+the whole batch: a full name that appears only 2-4 times, birth dates that agree on two of
+day, month and year (a day/month swap counts), surname changes with a rare shared token,
+first-name typos, and mutual best name matches among people born on the same day.
+
+It generalizes across states and elections, but some rules lean on the shape of TSE data
+(each person appears at most once per election, and there are two elections), so "a name that
+appears exactly twice" is a much stronger signal here than in a customer database. Before it
+enters brmatch, the rules need a formulation that does not assume that shape, with their own
+`Evidence`, and a re-measure on both benchmarks.
+
 ## Ideas
 
 - **Name frequency** (tried, see above): it helps on dev but did not transfer. Combine it with
   something else, or calibrate it per state instead of with a fixed threshold.
 - **Surname changes** (partly solved, see round 2): only when the given names have 3+ tokens.
-- **Same name, different birth date** is now the largest group of missed pairs on the holdout (230).
+- **Same name, different birth date** was the largest group of missed pairs; round 3 cut it
+  from 337 to 131 on its holdout. The largest group left is "name differs, birth differs" (184).
+- **Wrong links grew** in round 3 (138 to 208 on the holdout), mostly "name differs, same birth":
+  a precision-focused round is the natural next step.
 - **Clustering**: union-find chains errors. Check that a new link agrees with the rest of the cluster.
