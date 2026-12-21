@@ -40,12 +40,13 @@ short path: some DLLs fail to load from long paths.
 | `src/brmatch/documents.py` | CPF, CNPJ (numeric and alphanumeric), phone, CEP, date, e-mail |
 | `src/brmatch/text.py` | accents, name tokens, phonetic key, Jaro-Winkler, name similarity, streets |
 | `src/brmatch/matching.py` | column aliases, `Features`, blocking, evidence scoring, clustering, baselines |
+| `src/brmatch/batch.py` | batch rules: rarity (expected chance coincidences) and ambiguity, counted in people |
 | `src/brmatch/synthetic.py` | fictional people, corruption profiles (`standard`, `shifted`) |
 | `src/brmatch/evaluation.py` | pairwise precision, recall and F1 |
 | `src/brmatch/benchmark.py` | benchmark used by the CLI and the README |
 | `src/brmatch/io.py` | CSV with `,`/`;` detection |
 | `src/brmatch/cli.py`, `mcp_server.py` | CLI and MCP tools |
-| `evolab/tse-candidates/` | evolab problem on real TSE data (dev: 18 states over four election pairs; holdout: MG/RJ/AM/RO/AC 2004x2008) |
+| `evolab/tse-candidates/` | evolab problem on real TSE data (dev: 23 states over five municipal election pairs; holdout: general elections 2018x2022, used once for 0.3) |
 | `examples/evolab/` | evolved candidates, including rejected ones with the reason |
 
 ## Conventions

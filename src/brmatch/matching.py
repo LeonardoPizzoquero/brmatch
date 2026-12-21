@@ -13,6 +13,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+from brmatch.batch import BatchRules
 from brmatch.documents import (
     normalize_cep,
     normalize_email,
@@ -310,9 +311,14 @@ def candidate_pairs(features: Sequence[Features]) -> set[tuple[int, int]]:
 
 @dataclass
 class Link:
+    """Why two records were put together: ``rule`` is ``"pairwise"`` when the pair's own score
+    reached the threshold, otherwise the batch rule that linked them (see ``brmatch.batch``)."""
+
     left: int
     right: int
     score: float
+    rule: str = "pairwise"
+    evidence: list[Evidence] = field(default_factory=list)
 
 
 @dataclass
@@ -330,11 +336,14 @@ def deduplicate(
     records: Iterable[Mapping[str, str]],
     threshold: float = DEFAULT_THRESHOLD,
     mapping: Mapping[str, str] | None = None,
+    batch_rules: bool = True,
 ) -> DedupResult:
     """Cluster records that describe the same person.
 
     Unlike ``compare``, this sees the whole batch, so it can also use rarity: a surname
-    change is accepted when the given names and birth date are too rare to be a coincidence."""
+    change is accepted when the given names and birth date are too rare to be a coincidence,
+    and, with ``batch_rules``, the rules of ``brmatch.batch`` link people whose shared name and
+    birth date evidence is too unlikely by chance and unambiguous in the batch."""
     features = [Features.from_record(canonicalize(r, mapping)) for r in records]
     stats = DatasetStats.from_features(features)
     pairs = candidate_pairs(features)
@@ -344,7 +353,13 @@ def deduplicate(
         comparison = compare_features(features[i], features[j], threshold, stats)
         if comparison.match:
             union.union(i, j)
-            links.append(Link(i, j, comparison.score))
+            links.append(Link(i, j, comparison.score, evidence=comparison.evidence))
+    if batch_rules:
+        rules = BatchRules([f.tokens for f in features], [f.birth for f in features])
+        for link in rules.run(union.find, union.union):
+            pair = compare_features(features[link.left], features[link.right], threshold, stats)
+            evidence = [*pair.evidence, Evidence("batch", link.outcome, 0.0)]
+            links.append(Link(link.left, link.right, pair.score, link.rule, evidence))
     return DedupResult([union.find(i) for i in range(len(features))], links, len(pairs))
 
 

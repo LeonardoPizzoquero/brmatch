@@ -50,10 +50,14 @@ public but personal, so it stays on your machine).
 | exact name | 0.671 | 0.928 | 0.779 | 12,933 | 81,981 |
 | exact name + birth date | 1.000 | 0.916 | 0.956 | 15,189 | 58 |
 | brmatch 0.1 | 0.998 | 0.950 | 0.973 | 9,075 | 311 |
-| **brmatch 0.2** | 0.998 | 0.951 | **0.974** | 8,797 | 371 |
+| brmatch 0.2 | 0.998 | 0.951 | 0.974 | 8,797 | 371 |
+| **brmatch 0.3** | 0.996 | 0.955 | **0.975** | 8,045 | 728 |
 
 brmatch 0.2 adds the surname-change rule found with evolab (see below). It was accepted on a
-different holdout (other states, 2012 x 2016) and only re-measured here, not tuned.
+different holdout (other states, 2012 x 2016) and only re-measured here, not tuned. brmatch 0.3
+adds the batch rules evolved in rounds 3 and 4, rewritten to count people instead of records;
+they were accepted on another holdout (general elections 2018 x 2022) and only re-measured here.
+They recover 752 more pairs for 357 more wrong ones.
 
 On the development states brmatch 0.1 reached F1 0.9945 (vs 0.977 for exact name +
 birth date). The drop to 0.973 on the test states is the honest generalization
@@ -97,8 +101,11 @@ and is part of brmatch 0.2. The third round ran **autonomously** (`evolab evolve
 generations): its best candidate raised the holdout F1 from 0.987 to **0.992** (2008 x 2012),
 recovering 458 pairs for 70 new wrong links. A fourth, precision-focused round
 (`evolab evolve --focus`) won again on a fresh 2004 x 2008 holdout, cutting 87 wrong links. On the
-2020 x 2024 table above the two rounds add less (F1 0.9739 to 0.9756). Their rules lean on the
-shape of TSE data, so they are not in the library yet. The details are in the [problem README](evolab/tse-candidates/README.md).
+2020 x 2024 table above the two rounds add less (F1 0.9739 to 0.9756). Their rules leaned on the
+shape of TSE data (a name that appears exactly twice), so round 5 rewrote them by hand as
+`brmatch.batch`, counting people instead of records, and accepted them on the general elections of
+2018 x 2022: brmatch 0.3. Where a person appears three or four times, the rewrite beats the evolved
+original. The details are in the [problem README](evolab/tse-candidates/README.md).
 
 ## Install
 
@@ -149,7 +156,7 @@ claude mcp add brmatch -- brmatch mcp
 | `validate_document(kind, value)` | CPF/CNPJ validation, normalization and formatting |
 | `normalize_record(record)` | canonical name, CPF, ISO date, E.164 phone, e-mail, street, CEP |
 | `compare_records(a, b)` | same person? Score plus per-field evidence |
-| `deduplicate_records(records)` | cluster ids, number of people, links with scores |
+| `deduplicate_records(records)` | cluster ids, number of people, links with score, rule and evidence |
 | `generate_test_records(entities, ...)` | fictional records with known duplicates |
 
 ## How matching works
@@ -164,6 +171,13 @@ claude mcp add brmatch -- brmatch mcp
    when that combination is so rare in the batch that fewer than 0.001 people are expected to
    share it by chance. `compare` (a single pair) cannot see the batch, so it never applies this rule.
 5. **Link** pairs scoring at least 6 (`--threshold`), and merge the links into clusters.
+6. **Batch rules** (`brmatch.batch`, since 0.3): after clustering, link two people when the
+   evidence they share is too unlikely by chance and unambiguous: an identical name with a birth
+   date that agrees in 2 of 3 parts, a rare identical name with a nearby date, a surname partly
+   changed, a first-name typo, or each other's only close name match on the same birth date.
+   "Unambiguous" counts **people** (clusters), not records, so a customer who appears ten times
+   counts once. Every link says which rule made it (`link.rule`) and why (`link.evidence`).
+   Turn them off with `deduplicate(records, batch_rules=False)`.
 
 ## Limitations
 

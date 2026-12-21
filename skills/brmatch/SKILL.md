@@ -22,7 +22,8 @@ and `reason` when invalid. Do not guess a "corrected" number.
 
 - Small lists (up to 20,000 records): call `deduplicate_records(records)`. Records with the
   same cluster id are the same person. Summarize how many people and duplicates there are,
-  and show a few example clusters.
+  and show a few example clusters. Each link has a `rule` (`pairwise`, or a batch rule such as
+  `same_name`) and the `evidence` behind it: quote it when the user asks why records were merged.
 - Files: use the CLI, `brmatch dedupe file.csv --output out.csv` (add `--map name=column` for
   unusual headers).
 
